@@ -1,381 +1,396 @@
 /* Base theme (light mode) */
 :root {
-  color-scheme: light dark;
-  --theme-color: #4a5568;
-  --theme-overlay: rgba(255, 255, 255, 0.1);
-  --text-color: #2d3748;
-  --text-muted: #a0aec0;
-  --background-color: #f0f2f5;
-  --card-background: #ffffff;
-  --shadow-color: rgba(0, 0, 0, 0.1);
-  --border-color: rgba(0, 0, 0, 0.1);
-  --button-background: #4a5568;
-  --button-hover: #2d3748;
-  --button-active: #1a202c;
-  --button-text: #ffffff;
-  --transition-duration: 0.3s;
-  
-  /* Focus */
-  --primary-focus-light: #005fcc; /* Bright blue for light mode focus */
-  --focus-outline-color: var(--primary-focus-light);
-  
-  /* Spacing */
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-2xl: 3rem;
-  
-  /* Sizing */
-  --max-width: 800px;
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 16px;
-  
-  /* Shadows */
-  --box-shadow: 0 4px 12px var(--shadow-color);
-  --shadow-sm: 0 2px 4px var(--shadow-color);
-  --shadow-md: 0 4px 8px var(--shadow-color);
-  --shadow-lg: 0 2px 10px var(--shadow-color);
-  
-  /* Toast colors */
-  --toast-bg: rgba(0, 0, 0, 0.8);
-  --toast-success: rgba(40, 167, 69, 0.9);
-  --toast-error: rgba(220, 53, 69, 0.9);
-  --text-shadow: 0 1px 2px var(--shadow-color);
-  
-  /* Typography */
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-verse: Georgia, 'Times New Roman', serif;
+	color-scheme: light dark;
+	--theme-color: #4a5568;
+	--theme-overlay: rgba(255, 255, 255, 0.1);
+	--text-color: #2d3748;
+	--text-muted: #a0aec0;
+	--background-color: #f0f2f5;
+	--card-background: #ffffff;
+	--shadow-color: rgba(0, 0, 0, 0.1);
+	--border-color: rgba(0, 0, 0, 0.1);
+	--button-background: #4a5568;
+	--button-hover: #2d3748;
+	--button-active: #1a202c;
+	--button-text: #ffffff;
+	--transition-duration: 0.3s;
+
+	/* Focus */
+	--primary-focus-light: #005fcc; /* Bright blue for light mode focus */
+	--focus-outline-color: var(--primary-focus-light);
+
+	/* Spacing */
+	--spacing-xs: 0.25rem;
+	--spacing-sm: 0.5rem;
+	--spacing-md: 1rem;
+	--spacing-lg: 1.5rem;
+	--spacing-xl: 2rem;
+	--spacing-2xl: 3rem;
+
+	/* Sizing */
+	--max-width: 800px;
+	--border-radius-sm: 4px;
+	--border-radius-md: 8px;
+	--border-radius-lg: 16px;
+
+	/* Shadows */
+	--box-shadow: 0 4px 12px var(--shadow-color);
+	--shadow-sm: 0 2px 4px var(--shadow-color);
+	--shadow-md: 0 4px 8px var(--shadow-color);
+	--shadow-lg: 0 2px 10px var(--shadow-color);
+
+	/* Toast colors */
+	--toast-bg: rgba(0, 0, 0, 0.8);
+	--toast-success: rgba(40, 167, 69, 0.9);
+	--toast-error: rgba(220, 53, 69, 0.9);
+	--text-shadow: 0 1px 2px var(--shadow-color);
+
+	/* Typography */
+	--font-body:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+		sans-serif;
+	--font-verse: Georgia, "Times New Roman", serif;
 }
 
 /* Dark mode variables */
 [data-theme="dark"] {
-  --theme-color: #1a1a1a;
-  --theme-overlay: rgba(0, 0, 0, 0.4);
-  --text-color: #e2e8f0;
-  --text-muted: #718096;
-  --background-color: #1a202c;
-  --card-background: rgba(26, 32, 44, 0.95);
-  --shadow-color: rgba(0, 0, 0, 0.3);
-  --border-color: rgba(255, 255, 255, 0.1);
-  --button-background: #4a5568;
-  --button-hover: #2d3748;
-  --button-active: #1a202c;
-  --button-text: #ffffff;
-  --box-shadow: 0 4px 12px var(--shadow-color);
-  
-  /* Focus */
-  --primary-focus-dark: #4da6ff; /* Lighter blue for dark mode focus */
-  --focus-outline-color: var(--primary-focus-dark);
+	--theme-color: #1a1a1a;
+	--theme-overlay: rgba(0, 0, 0, 0.4);
+	--text-color: #e2e8f0;
+	--text-muted: #718096;
+	--background-color: #1a202c;
+	--card-background: rgba(26, 32, 44, 0.95);
+	--shadow-color: rgba(0, 0, 0, 0.3);
+	--border-color: rgba(255, 255, 255, 0.1);
+	--button-background: #4a5568;
+	--button-hover: #2d3748;
+	--button-active: #1a202c;
+	--button-text: #ffffff;
+	--box-shadow: 0 4px 12px var(--shadow-color);
+
+	/* Focus */
+	--primary-focus-dark: #4da6ff; /* Lighter blue for dark mode focus */
+	--focus-outline-color: var(--primary-focus-dark);
 }
 
 /* Base styles */
 html {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
-*, *:before, *:after {
-  box-sizing: inherit;
+*,
+*:before,
+*:after {
+	box-sizing: inherit;
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh; /* fallback */
-  min-height: 100dvh;
-  background-color: var(--background-color);
-  position: relative;
-  font-family: var(--font-body);
-  overflow-x: hidden;
-  color: var(--text-color);
-  transition: background-color var(--transition-duration) ease-out, color var(--transition-duration) ease-out;
+	margin: 0;
+	padding: 0;
+	min-height: 100vh; /* fallback */
+	min-height: 100dvh;
+	background-color: var(--background-color);
+	position: relative;
+	font-family: var(--font-body);
+	overflow-x: hidden;
+	color: var(--text-color);
+	transition:
+		background-color var(--transition-duration) ease-out,
+		color var(--transition-duration) ease-out;
 }
 
 /* Background layers */
 .background-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity;
-  transition: opacity var(--transition-duration) ease-in-out;
-  z-index: 1;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	height: 100%;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	opacity: 0;
+	pointer-events: none;
+	will-change: opacity;
+	transition: opacity var(--transition-duration) ease-in-out;
+	z-index: 1;
 }
 
 .background-layer.active {
-  opacity: 1;
-  z-index: 2;
+	opacity: 1;
+	z-index: 2;
 }
 
-#bg-layer-1, #bg-layer-2 {
-  background-color: transparent;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+#bg-layer-1,
+#bg-layer-2 {
+	background-color: transparent;
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
 }
 
 .background-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--theme-overlay);
-  pointer-events: none;
-  z-index: 3;
-  transition: background-color var(--transition-duration) ease-out;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: var(--theme-overlay);
+	pointer-events: none;
+	z-index: 3;
+	transition: background-color var(--transition-duration) ease-out;
 }
 
 .app-container {
-  position: relative;
-  z-index: 4;
-  min-height: 100vh; /* fallback */
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+	position: relative;
+	z-index: 4;
+	min-height: 100vh; /* fallback */
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
 }
 
 main {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  width: 100%;
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--spacing-md);
+	width: 100%;
 }
 
 .verse-card {
-  position: relative;
-  z-index: 5;
-  background: var(--card-background);
-  padding: var(--spacing-xl);
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--box-shadow);
-  max-width: var(--max-width);
-  width: 100%;
-  margin: 0 auto;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transform-origin: center;
-  transition: all var(--transition-duration) ease-out;
-  will-change: transform, opacity, background;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
+	position: relative;
+	z-index: 5;
+	background: var(--card-background);
+	padding: var(--spacing-xl);
+	border-radius: var(--border-radius-lg);
+	box-shadow: var(--box-shadow);
+	max-width: var(--max-width);
+	width: 100%;
+	margin: 0 auto;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	transform-origin: center;
+	transition: all var(--transition-duration) ease-out;
+	will-change: transform, opacity, background;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	color: var(--text-color);
+	border: 1px solid var(--border-color);
 }
 
 .verse-card.loading {
-  opacity: 0.7;
-  transform: scale(0.98);
-  text-shadow: var(--text-shadow);
+	opacity: 0.7;
+	transform: scale(0.98);
+	text-shadow: var(--text-shadow);
 }
 
 .verse-theme {
-  display: block;
-  visibility: visible;
-  opacity: 1;
-  padding: 8px;
-  text-align: center;
-  font-size: 16px;
-  margin: 0 0 20px 0;
-  font-weight: 600;
-  width: 100%;
-  box-sizing: border-box;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-family: var(--font-body);
-  text-shadow: var(--text-shadow);
+	display: block;
+	visibility: visible;
+	opacity: 1;
+	padding: 8px;
+	text-align: center;
+	font-size: 16px;
+	margin: 0 0 20px 0;
+	font-weight: 600;
+	width: 100%;
+	box-sizing: border-box;
+	text-transform: uppercase;
+	letter-spacing: 2px;
+	font-family: var(--font-body);
+	text-shadow: var(--text-shadow);
 }
 
 .verse-text {
-  font-family: var(--font-verse);
-  font-size: 1.5rem;
-  line-height: 1.4;
-  margin-bottom: 1rem;
-  text-align: center;
-  max-width: 100%;
-  color: var(--text-color);
-  font-weight: 500;
+	font-family: var(--font-verse);
+	font-size: 1.5rem;
+	line-height: 1.4;
+	margin-bottom: 1rem;
+	text-align: center;
+	max-width: 100%;
+	color: var(--text-color);
+	font-weight: 500;
 }
 
 .verse-reference {
-  font-size: 1.125rem;
-  opacity: 0.9;
-  text-align: center;
-  margin-bottom: var(--spacing-lg);
-  color: var(--text-color);
-  font-weight: 500;
+	font-size: 1.125rem;
+	opacity: 0.9;
+	text-align: center;
+	margin-bottom: var(--spacing-lg);
+	color: var(--text-color);
+	font-weight: 500;
 }
 
 /* Button styles */
 .button {
-  display: inline-block;
-  padding: 12px 24px;
-  background: var(--button-background);
-  color: var(--button-text);
-  border: none;
-  border-radius: 25px;
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, opacity 0.3s ease;
-  min-width: 120px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  position: relative; /* Needed for spinner positioning */
+	display: inline-block;
+	padding: 12px 24px;
+	background: var(--button-background);
+	color: var(--button-text);
+	border: none;
+	border-radius: 25px;
+	font-size: 14px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	cursor: pointer;
+	transition:
+		background-color 0.3s ease,
+		opacity 0.3s ease;
+	min-width: 120px;
+	text-align: center;
+	box-shadow: var(--shadow-sm);
+	position: relative; /* Needed for spinner positioning */
 }
 
 .button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  background: var(--button-hover);
+	transform: translateY(-1px);
+	box-shadow: var(--shadow-md);
+	background: var(--button-hover);
 }
 
 .button:active {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
-  background: var(--button-active);
+	transform: translateY(0);
+	box-shadow: var(--shadow-sm);
+	background: var(--button-active);
 }
 
 .button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+	opacity: 0.7;
+	cursor: not-allowed;
 }
 
 /* Spinner styles */
 .spinner {
-  display: none; /* Hidden by default */
-  width: 1.2em; /* Slightly larger */
-  height: 1.2em;
-  border: 3px solid rgba(255, 255, 255, 0.3); /* Lighter border */
-  border-top-color: currentColor; /* Use button text color for spinning part */
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
+	display: none; /* Hidden by default */
+	width: 1.2em; /* Slightly larger */
+	height: 1.2em;
+	border: 3px solid rgba(255, 255, 255, 0.3); /* Lighter border */
+	border-top-color: currentColor; /* Use button text color for spinning part */
+	border-radius: 50%;
+	animation: spin 0.6s linear infinite;
 }
 
 /* Loading state for button */
 .button.loading {
-  /* Add flex properties for centering */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+	/* Add flex properties for centering */
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .button.loading .spinner {
-  display: inline-block; /* Show spinner */
+	display: inline-block; /* Show spinner */
 }
 
 .button.loading .button-text {
-  display: none; /* Remove text completely */
+	display: none; /* Remove text completely */
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
 }
 
 /* Skip navigation */
 .skip-link {
-  position: absolute;
-  top: -100%;
-  left: 0;
-  background: var(--button-background);
-  color: var(--button-text);
-  padding: var(--spacing-sm) var(--spacing-md);
-  z-index: 100;
-  border-radius: var(--border-radius-sm);
-  transition: top 0.2s ease;
+	position: absolute;
+	top: -100%;
+	left: 0;
+	background: var(--button-background);
+	color: var(--button-text);
+	padding: var(--spacing-sm) var(--spacing-md);
+	z-index: 100;
+	border-radius: var(--border-radius-sm);
+	transition: top 0.2s ease;
 }
 
 .skip-link:focus {
-  top: 0;
+	top: 0;
 }
 
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border-width: 0;
 }
 
 /* Header styles */
 header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 1rem;
-  display: flex;
-  gap: 1rem;
-  z-index: 10;
-  align-items: center;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	padding: 1rem;
+	display: flex;
+	gap: 1rem;
+	z-index: 10;
+	align-items: center;
 }
 
 /* Wordmark */
 .wordmark {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--text-color);
-  opacity: 0.7;
-  margin-right: auto;
-  transition: opacity var(--transition-duration) ease-out;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--text-color);
+	opacity: 0.7;
+	margin-right: auto;
+	transition: opacity var(--transition-duration) ease-out;
 }
 
 .wordmark:hover {
-  opacity: 1;
+	opacity: 1;
 }
 
 /* Icon button base styles */
 header #themeToggle,
 header .share-button,
 header .help-button {
-  background: none;
-  border: none;
-  padding: 0.5rem;
-  cursor: pointer;
-  opacity: 1;
-  position: relative;
-  z-index: 11;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-tap-highlight-color: transparent;
-  /* Add subtle background on focus */
-  transition: background-color 0.1s ease-out, opacity 0.2s ease;
+	background: none;
+	border: none;
+	padding: 0.5rem;
+	cursor: pointer;
+	opacity: 1;
+	position: relative;
+	z-index: 11;
+	width: 44px;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	-webkit-tap-highlight-color: transparent;
+	/* Add subtle background on focus */
+	transition:
+		background-color 0.1s ease-out,
+		opacity 0.2s ease;
 }
 
 /* SVG styles for light mode (default) */
 header #themeToggle svg,
 header .share-button svg,
 header .help-button svg {
-  width: 24px;
-  height: 24px;
-  stroke: var(--text-color);
-  fill: none;
-  stroke-width: 2.5px;
+	width: 24px;
+	height: 24px;
+	stroke: var(--text-color);
+	fill: none;
+	stroke-width: 2.5px;
 }
 
 /* Ensure all SVG paths and elements use the same properties */
@@ -388,9 +403,9 @@ header .share-button svg line,
 header .help-button svg path,
 header .help-button svg circle,
 header .help-button svg line {
-  stroke: var(--text-color);
-  fill: none;
-  stroke-width: 2.5px;
+	stroke: var(--text-color);
+	fill: none;
+	stroke-width: 2.5px;
 }
 
 /* Dark theme overrides */
@@ -406,173 +421,179 @@ header .help-button svg line {
 [data-theme="dark"] header .help-button svg path,
 [data-theme="dark"] header .help-button svg circle,
 [data-theme="dark"] header .help-button svg line {
-  stroke: var(--text-color);
-  fill: none;
-  stroke-width: 2.5px;
+	stroke: var(--text-color);
+	fill: none;
+	stroke-width: 2.5px;
 }
 
 /* Remove any transitions that might interfere */
 header #themeToggle svg *,
 header .share-button svg *,
 header .help-button svg * {
-  transition: none !important;
+	transition: none;
 }
 
 /* Hover effects */
 header #themeToggle:hover,
 header .share-button:hover,
 header .help-button:hover {
-  opacity: 0.8;
+	opacity: 0.8;
 }
 
 /* Theme toggle states */
 #themeToggle .sun-icon {
-  display: none;
+	display: none;
 }
 
 #themeToggle .moon-icon {
-  display: block;
+	display: block;
 }
 
 [data-theme="dark"] #themeToggle .sun-icon {
-  display: block;
+	display: block;
 }
 
 [data-theme="dark"] #themeToggle .moon-icon {
-  display: none;
+	display: none;
 }
 
 #verse-theme.fade-out {
-  opacity: 0;
-  transform: scale(0.98);
+	opacity: 0;
+	transform: scale(0.98);
 }
 
 /* Media Queries */
 @media (max-width: 640px) {
-  .verse-text {
-    font-size: 1.25rem;
-  }
-  
-  .verse-reference {
-    font-size: 1rem;
-  }
-  
-  .verse-card {
-    padding: 1.5rem;
-  }
+	.verse-text {
+		font-size: 1.25rem;
+	}
+
+	.verse-reference {
+		font-size: 1rem;
+	}
+
+	.verse-card {
+		padding: 1.5rem;
+	}
 }
 
 /* Keyboard focus styles */
 /* Apply consistent focus outline to all focusable elements */
 :focus-visible {
-  outline: 2px solid var(--focus-outline-color);
-  outline-offset: 2px;
-  /* Ensure rounded corners on buttons/cards don't hide outline */
-  box-shadow: 0 0 0 2px var(--background-color), 0 0 0 4px var(--focus-outline-color);
-  /* Remove default focus ring only when :focus-visible is supported */
-  outline: none;
+	outline: 2px solid var(--focus-outline-color);
+	outline-offset: 2px;
+	/* Ensure rounded corners on buttons/cards don't hide outline */
+	box-shadow:
+		0 0 0 2px var(--background-color),
+		0 0 0 4px var(--focus-outline-color);
+	/* Remove default focus ring only when :focus-visible is supported */
+	outline: none;
 }
 
 /* Specific adjustments if needed */
 .button:focus-visible {
-  /* Add extra offset for button border-radius */
-   outline-offset: 4px;
+	/* Add extra offset for button border-radius */
+	outline-offset: 4px;
 }
 
-header button:focus-visible, 
+header button:focus-visible,
 header a:focus-visible {
-   border-radius: var(--border-radius-sm); /* Ensure outline follows button shape */
+	border-radius: var(
+		--border-radius-sm
+	); /* Ensure outline follows button shape */
 }
 
 /* Media Queries */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+		transition-duration: 0.01ms;
+		scroll-behavior: auto;
+	}
 }
 
 /* High Contrast Mode */
 @media (prefers-contrast: high) {
-  :root {
-    --text-color: #000000;
-    --text-muted: #404040;
-    --card-background: rgba(255, 255, 255, 1);
-    --shadow-color: rgba(0, 0, 0, 0.5);
-    --border-color: #000000;
-  }
+	:root {
+		--text-color: #000000;
+		--text-muted: #404040;
+		--card-background: rgba(255, 255, 255, 1);
+		--shadow-color: rgba(0, 0, 0, 0.5);
+		--border-color: #000000;
+	}
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --text-color: #ffffff;
-      --text-muted: #c0c0c0;
-      --card-background: rgba(0, 0, 0, 1);
-      --shadow-color: rgba(255, 255, 255, 0.5);
-      --border-color: #ffffff;
-    }
-  }
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--text-color: #ffffff;
+			--text-muted: #c0c0c0;
+			--card-background: rgba(0, 0, 0, 1);
+			--shadow-color: rgba(255, 255, 255, 0.5);
+			--border-color: #ffffff;
+		}
+	}
 }
 
 /* Print styles */
 @media print {
-  body {
-    background: none !important;
-    color: #000;
-  }
+	body {
+		background: none;
+		color: #000;
+	}
 
-  .verse-card {
-    box-shadow: none;
-    background: none;
-    padding: 0;
-  }
+	.verse-card {
+		box-shadow: none;
+		background: none;
+		padding: 0;
+	}
 
-  .button,
-  footer {
-    display: none;
-  }
+	.button,
+	footer {
+		display: none;
+	}
 }
 
 /* Toast Notifications */
 #toast-container {
-  position: fixed;
-  bottom: var(--spacing-lg);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-md);
+	position: fixed;
+	bottom: var(--spacing-lg);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1000;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--spacing-md);
 }
 
 .toast {
-  background-color: var(--toast-bg);
-  color: white;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  border-radius: 25px;
-  font-size: 0.9rem;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  box-shadow: var(--shadow-lg);
-  max-width: 80vw; /* Prevent overly wide toasts on large screens */
-  text-align: center;
+	background-color: var(--toast-bg);
+	color: white;
+	padding: var(--spacing-sm) var(--spacing-lg);
+	border-radius: 25px;
+	font-size: 0.9rem;
+	opacity: 0;
+	transform: translateY(20px);
+	transition:
+		opacity 0.3s ease,
+		transform 0.3s ease;
+	box-shadow: var(--shadow-lg);
+	max-width: 80vw; /* Prevent overly wide toasts on large screens */
+	text-align: center;
 }
 
 .toast.show {
-  opacity: 1;
-  transform: translateY(0);
+	opacity: 1;
+	transform: translateY(0);
 }
 
 /* Optional: Add different types */
 .toast.success {
-  background-color: var(--toast-success); /* Greenish */
+	background-color: var(--toast-success); /* Greenish */
 }
 
 .toast.error {
-  background-color: var(--toast-error); /* Reddish */
-} 
+	background-color: var(--toast-error); /* Reddish */
+}

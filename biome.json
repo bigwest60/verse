@@ -1,0 +1,51 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.4.12/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"includes": [
+			"src/**/*.js",
+			"scripts/**/*.js",
+			"public/app.js",
+			"public/styles.css",
+			"public/index.html",
+			"*.js",
+			"!public/app-*.js",
+			"!dist",
+			"!node_modules",
+			"!scripts/.css-manifest.txt",
+			"!count.js",
+			"!generate-icon.js"
+		],
+		"ignoreUnknown": true
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"suspicious": {
+				"noDuplicateProperties": "off"
+			},
+			"a11y": {
+				"noSvgWithoutTitle": "off",
+				"useButtonType": {
+					"level": "warn"
+				}
+			},
+			"style": {
+				"useImportType": "off"
+			}
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	}
+}
