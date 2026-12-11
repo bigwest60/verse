@@ -30,6 +30,9 @@ jobs:
 
       - run: npm install --ignore-scripts
 
+      # Generate theme background images (skipped by --ignore-scripts above)
+      - run: node src/download-images.js
+
       - run: npm run build
 
       - run: npm run static

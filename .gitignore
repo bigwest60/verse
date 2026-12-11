@@ -4,8 +4,7 @@ node_modules/
 # Environment variables (safety net — dotenv removed but devs may still create .env)
 .env
 
-# Generated data
-public/verses.json
+# Generated images (built by `npm run setup`)
 public/images/*
 
 # Build artifacts
