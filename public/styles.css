@@ -207,6 +207,342 @@ main {
 	text-shadow: var(--text-shadow);
 }
 
+/* The theme label is a button that opens the theme panel */
+button.verse-theme {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-height: 36px;
+	padding: 6px 14px;
+	border: 1.5px solid transparent;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+	transition:
+		border-color 0.2s ease,
+		background-color 0.2s ease;
+}
+
+button.verse-theme:hover {
+	border-color: var(--border-color);
+	background: color-mix(in srgb, var(--text-color) 6%, transparent);
+}
+
+/* Panels: theme browser and favorites */
+.panel {
+	width: min(560px, calc(100vw - 2rem));
+	max-height: min(640px, calc(100dvh - 2rem));
+	padding: 0;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg);
+	background: var(--card-background);
+	color: var(--text-color);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+	font-family: var(--font-body);
+	overflow: hidden;
+}
+
+[data-theme="dark"] .panel {
+	background: #1f2533;
+}
+
+.panel::backdrop {
+	background: rgba(15, 18, 25, 0.45);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+}
+
+body:has(dialog[open]) {
+	overflow: hidden;
+}
+
+.panel-inner {
+	display: flex;
+	flex-direction: column;
+	max-height: min(640px, calc(100dvh - 2rem));
+}
+
+.panel-header {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	padding: var(--spacing-md) var(--spacing-md) var(--spacing-sm)
+		var(--spacing-lg);
+}
+
+.panel-title {
+	flex: 1;
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.panel-close {
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+}
+
+.panel-close:hover {
+	background: color-mix(in srgb, var(--text-color) 10%, transparent);
+}
+
+.panel-close svg {
+	width: 20px;
+	height: 20px;
+}
+
+.panel-toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	padding: 0 var(--spacing-lg) var(--spacing-md);
+	font-size: 0.875rem;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.panel-select {
+	min-height: 36px;
+	padding: 0 0.5rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-size: 1rem;
+}
+
+.panel-select option {
+	background: var(--background-color);
+	color: var(--text-color);
+}
+
+.panel-count {
+	margin-left: auto;
+	opacity: 0.7;
+}
+
+.panel-list {
+	list-style: none;
+	margin: 0;
+	padding: var(--spacing-sm);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.panel-row {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-xs);
+}
+
+.panel-item {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 0.625rem var(--spacing-md);
+	border: none;
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.panel-item:hover {
+	background: color-mix(in srgb, var(--text-color) 7%, transparent);
+}
+
+.panel-item[aria-current="true"] {
+	background: color-mix(in srgb, var(--text-color) 11%, transparent);
+}
+
+.panel-ref {
+	font-weight: 600;
+	font-size: 0.9375rem;
+}
+
+.panel-item[aria-current="true"] .panel-ref::after {
+	content: " · showing";
+	font-weight: 400;
+	opacity: 0.7;
+}
+
+.panel-preview {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: var(--font-verse);
+	font-size: 0.9375rem;
+	opacity: 0.8;
+}
+
+.verse-body {
+	width: 100%;
+}
+
+.verse-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--spacing-sm);
+}
+
+/* Heart toggle: outline when off, filled when saved */
+.favorite-button {
+	width: 44px;
+	height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1.5px solid var(--border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		transform 0.15s ease;
+}
+
+.favorite-button svg {
+	width: 22px;
+	height: 22px;
+	fill: none;
+	transition: fill 0.2s ease;
+}
+
+.favorite-button:hover {
+	background: color-mix(in srgb, var(--text-color) 7%, transparent);
+}
+
+.favorite-button:active {
+	transform: scale(0.94);
+}
+
+.favorite-button[aria-pressed="true"] {
+	color: #d53f5c;
+	border-color: color-mix(in srgb, #d53f5c 45%, transparent);
+}
+
+.favorite-button[aria-pressed="true"] svg {
+	fill: currentColor;
+}
+
+[data-theme="dark"] .favorite-button[aria-pressed="true"] {
+	color: #f2728b;
+}
+
+.panel-list-bordered {
+	border-top: 1px solid var(--border-color);
+}
+
+.panel-list[hidden],
+.panel-empty[hidden] {
+	display: none;
+}
+
+.panel-remove {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	opacity: 0.7;
+	cursor: pointer;
+}
+
+.panel-remove:hover {
+	opacity: 1;
+	background: color-mix(in srgb, var(--toast-error) 15%, transparent);
+}
+
+.panel-remove svg {
+	width: 20px;
+	height: 20px;
+}
+
+.panel-empty {
+	margin: 0;
+	padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+	border-top: 1px solid var(--border-color);
+	line-height: 1.5;
+	opacity: 0.85;
+}
+
+.panel-empty kbd {
+	font-family: monospace;
+	padding: 1px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-sm);
+}
+
+/* "Verse of the day · Dec 11", or a way back to it */
+.verse-day {
+	min-height: 32px;
+	margin: 0 0 var(--spacing-xs);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	color: var(--text-color);
+	opacity: 0.75;
+}
+
+.verse-day:has(.today-button:not([hidden])) {
+	opacity: 1;
+}
+
+.verse-day [hidden] {
+	display: none;
+}
+
+.today-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: 32px;
+	padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.today-button svg {
+	width: 14px;
+	height: 14px;
+}
+
+.today-button:hover {
+	background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
 .verse-text {
 	font-family: var(--font-verse);
 	font-size: 1.5rem;
@@ -359,9 +695,84 @@ header {
 	opacity: 1;
 }
 
+/* Translation picker: a native <select> laid transparently over a compact
+   "KJV ▾" pill, so the open list shows full names but the header stays small. */
+.translation-picker {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	height: 36px;
+	padding: 0 0.6rem 0 0.75rem;
+	border-radius: 999px;
+	border: 1.5px solid var(--border-color);
+	background: color-mix(in srgb, var(--card-background) 70%, transparent);
+	color: var(--text-color);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	flex-shrink: 0;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.translation-picker:hover {
+	border-color: color-mix(in srgb, var(--text-color) 45%, transparent);
+}
+
+.translation-picker:has(select:focus-visible) {
+	box-shadow:
+		0 0 0 2px var(--background-color),
+		0 0 0 4px var(--focus-outline-color);
+}
+
+.translation-chevron {
+	width: 14px;
+	height: 14px;
+	stroke: var(--text-color);
+}
+
+.translation-picker select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	/* 16px keeps iOS Safari from zooming on focus */
+	font-size: 16px;
+	border: 0;
+	appearance: none;
+}
+
+.translation-picker select:disabled {
+	cursor: default;
+}
+
+/* Copyright notice shown only while NIV text is displayed */
+.translation-notice {
+	position: relative;
+	z-index: 5;
+	max-width: var(--max-width);
+	margin: 0 auto var(--spacing-md);
+	padding: var(--spacing-xs) var(--spacing-md);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	text-align: center;
+	color: var(--text-color);
+	background: color-mix(in srgb, var(--card-background) 80%, transparent);
+	border-radius: var(--border-radius-md);
+}
+
+.translation-notice[hidden] {
+	display: none;
+}
+
 /* Icon button base styles */
 header #themeToggle,
 header .share-button,
+header .favorites-button,
 header .help-button {
 	background: none;
 	border: none;
@@ -385,6 +796,7 @@ header .help-button {
 /* SVG styles for light mode (default) */
 header #themeToggle svg,
 header .share-button svg,
+header .favorites-button svg,
 header .help-button svg {
 	width: 24px;
 	height: 24px;
@@ -400,6 +812,7 @@ header #themeToggle svg line,
 header .share-button svg path,
 header .share-button svg circle,
 header .share-button svg line,
+header .favorites-button svg path,
 header .help-button svg path,
 header .help-button svg circle,
 header .help-button svg line {
@@ -429,6 +842,7 @@ header .help-button svg line {
 /* Remove any transitions that might interfere */
 header #themeToggle svg *,
 header .share-button svg *,
+header .favorites-button svg *,
 header .help-button svg * {
 	transition: none;
 }
@@ -436,6 +850,7 @@ header .help-button svg * {
 /* Hover effects */
 header #themeToggle:hover,
 header .share-button:hover,
+header .favorites-button:hover,
 header .help-button:hover {
 	opacity: 0.8;
 }
@@ -464,6 +879,31 @@ header .help-button:hover {
 
 /* Media Queries */
 @media (max-width: 640px) {
+	header {
+		padding: 0.75rem;
+		gap: 2px;
+	}
+
+	header #themeToggle,
+	header .share-button,
+	header .favorites-button,
+	header .help-button {
+		width: 38px;
+		height: 38px;
+	}
+
+	.wordmark {
+		font-size: 0.9375rem;
+	}
+
+	.translation-picker {
+		margin-right: 0.25rem;
+	}
+
+	.translation-notice {
+		margin: 0 var(--spacing-md) var(--spacing-md);
+	}
+
 	.verse-text {
 		font-size: 1.25rem;
 	}

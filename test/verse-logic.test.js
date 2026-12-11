@@ -1,0 +1,216 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+	buildVerseUrl,
+	dayOfYearIndex,
+	formatReference,
+	listFavoriteVerses,
+	listThemes,
+	normalizeTranslation,
+	parseFavorites,
+	parseVerseParams,
+	pickVerseText,
+	randomOtherIndex,
+	removeFavorite,
+	toggleFavorite,
+	verseOfTheDayIndex,
+	versesInTheme,
+} from "../public/verse-logic.js";
+
+// Local-time dates (month is 0-based).
+const d = (y, m, day, h = 12) => new Date(y, m, day, h);
+
+describe("dayOfYearIndex", () => {
+	it("maps Jan 1 to 0 and Dec 31 to 364 in a common year", () => {
+		expect(dayOfYearIndex(d(2026, 0, 1))).toBe(0);
+		expect(dayOfYearIndex(d(2026, 1, 1))).toBe(31);
+		expect(dayOfYearIndex(d(2026, 2, 1))).toBe(59);
+		expect(dayOfYearIndex(d(2026, 11, 11))).toBe(344);
+		expect(dayOfYearIndex(d(2026, 11, 31))).toBe(364);
+	});
+
+	it("gives every day of a common year a distinct index 0..364", () => {
+		const seen = new Set();
+		for (let t = d(2026, 0, 1); t.getFullYear() === 2026; t.setDate(t.getDate() + 1)) {
+			seen.add(dayOfYearIndex(t));
+		}
+		expect(seen.size).toBe(365);
+		expect(Math.min(...seen)).toBe(0);
+		expect(Math.max(...seen)).toBe(364);
+	});
+
+	it("leap year: Feb 29 shares Feb 28's index and later dates match a common year", () => {
+		expect(dayOfYearIndex(d(2028, 1, 28))).toBe(58);
+		expect(dayOfYearIndex(d(2028, 1, 29))).toBe(58);
+		expect(dayOfYearIndex(d(2028, 2, 1))).toBe(59);
+		expect(dayOfYearIndex(d(2028, 11, 31))).toBe(364);
+		for (let t = d(2028, 0, 1); t.getFullYear() === 2028; t.setDate(t.getDate() + 1)) {
+			const i = dayOfYearIndex(t);
+			expect(i).toBeGreaterThanOrEqual(0);
+			expect(i).toBeLessThanOrEqual(364);
+		}
+	});
+
+	it("uses local time at both ends of the day", () => {
+		expect(dayOfYearIndex(d(2026, 11, 11, 0))).toBe(344);
+		expect(dayOfYearIndex(new Date(2026, 11, 11, 23, 59, 59))).toBe(344);
+	});
+});
+
+describe("verseOfTheDayIndex", () => {
+	it("is the day index for 365 verses", () => {
+		expect(verseOfTheDayIndex(d(2026, 11, 31), 365)).toBe(364);
+	});
+	it("wraps for shorter lists and handles empty ones", () => {
+		expect(verseOfTheDayIndex(d(2026, 11, 31), 100)).toBe(64);
+		expect(verseOfTheDayIndex(d(2026, 0, 1), 0)).toBe(-1);
+	});
+});
+
+describe("randomOtherIndex", () => {
+	it("never returns the excluded index", () => {
+		for (const r of [0, 0.2, 0.5, 0.99]) {
+			const i = randomOtherIndex(5, 2, () => r);
+			expect(i).not.toBe(2);
+			expect(i).toBeGreaterThanOrEqual(0);
+			expect(i).toBeLessThan(5);
+		}
+		expect(randomOtherIndex(5, 0, () => 0)).toBe(1);
+		expect(randomOtherIndex(5, 4, () => 0.999)).toBe(3);
+	});
+	it("handles single-item lists and no exclusion", () => {
+		expect(randomOtherIndex(1, 0)).toBe(0);
+		expect(randomOtherIndex(10, -1, () => 0.55)).toBe(5);
+	});
+});
+
+describe("verse link params", () => {
+	it("parses v and t", () => {
+		expect(parseVerseParams("?v=john-3-16&t=KJV")).toEqual({
+			id: "john-3-16",
+			translation: "kjv",
+		});
+		expect(parseVerseParams("")).toEqual({ id: null, translation: null });
+		expect(parseVerseParams("?v=")).toEqual({ id: null, translation: null });
+	});
+
+	it("builds absolute URLs under a sub-path and drops old query/hash", () => {
+		const page = "https://bigwest60.github.io/verse/?v=old&x=1#top";
+		expect(buildVerseUrl(page, "romans-8-28")).toBe(
+			"https://bigwest60.github.io/verse/?v=romans-8-28",
+		);
+		expect(buildVerseUrl(page, null)).toBe("https://bigwest60.github.io/verse/");
+		expect(buildVerseUrl("http://localhost:8080/index.html", "john-3-16", "kjv")).toBe(
+			"http://localhost:8080/index.html?v=john-3-16&t=kjv",
+		);
+	});
+
+	it("round-trips", () => {
+		const url = new URL(buildVerseUrl("http://x/verse/", "1-john-4-7-8", "niv"));
+		expect(parseVerseParams(url.search)).toEqual({
+			id: "1-john-4-7-8",
+			translation: "niv",
+		});
+	});
+});
+
+describe("translations", () => {
+	const translations = { web: {}, kjv: {}, niv: {} };
+	it("normalizes unknown values to the default", () => {
+		expect(normalizeTranslation("kjv", translations, "web")).toBe("kjv");
+		expect(normalizeTranslation("xyz", translations, "web")).toBe("web");
+		expect(normalizeTranslation(null, translations, "web")).toBe("web");
+		expect(normalizeTranslation("toString", translations, "web")).toBe("web");
+	});
+
+	const verse = { text: { web: "W", kjv: "K", niv: "N" } };
+	const noNiv = { text: { web: "W", kjv: "K" } };
+	it("picks the wanted translation", () => {
+		expect(pickVerseText(verse, "niv")).toEqual({
+			text: "N",
+			translation: "niv",
+			isFallback: false,
+		});
+	});
+	it("falls back to WEB when the wanted one is missing", () => {
+		expect(pickVerseText(noNiv, "niv")).toEqual({
+			text: "W",
+			translation: "web",
+			isFallback: true,
+		});
+	});
+	it("copes with legacy string text and empty text", () => {
+		expect(pickVerseText({ text: "Old" }, "web").text).toBe("Old");
+		expect(pickVerseText({ text: { kjv: "K" } }, "niv")).toEqual({
+			text: "K",
+			translation: "kjv",
+			isFallback: true,
+		});
+		expect(pickVerseText({}, "web").text).toBe("");
+	});
+
+	it("formats the reference line", () => {
+		expect(formatReference("Romans 8:28", "KJV")).toBe("Romans 8:28 · KJV");
+		expect(formatReference("Romans 6:4", "WEB", "NIV")).toBe(
+			"Romans 6:4 · WEB (NIV not available for this verse)",
+		);
+	});
+});
+
+describe("favorites", () => {
+	const ids = ["a", "b", "c"];
+	it("parses stored values defensively", () => {
+		expect(parseFavorites(null, ids)).toEqual([]);
+		expect(parseFavorites("not json", ids)).toEqual([]);
+		expect(parseFavorites('{"a":1}', ids)).toEqual([]);
+		expect(parseFavorites('["b", 3, "zzz", "a", "b", null]', ids)).toEqual(["b", "a"]);
+		expect(parseFavorites('["zzz"]')).toEqual(["zzz"]);
+	});
+
+	it("toggles newest-first", () => {
+		let r = toggleFavorite([], "a");
+		expect(r).toEqual({ favorites: ["a"], added: true });
+		r = toggleFavorite(r.favorites, "b");
+		expect(r).toEqual({ favorites: ["b", "a"], added: true });
+		r = toggleFavorite(r.favorites, "a");
+		expect(r).toEqual({ favorites: ["b"], added: false });
+	});
+
+	it("removes and lists in favorites order", () => {
+		expect(removeFavorite(["a", "b"], "a")).toEqual(["b"]);
+		const verses = ids.map((id) => ({ id }));
+		expect(listFavoriteVerses(["c", "x", "a"], verses)).toEqual([{ id: "c" }, { id: "a" }]);
+	});
+});
+
+describe("themes", () => {
+	const verses = [
+		{ id: "1", theme: "love" },
+		{ id: "2", theme: "hope" },
+		{ id: "3", theme: "love" },
+	];
+	it("lists themes in first-seen order", () => {
+		expect(listThemes(verses)).toEqual(["love", "hope"]);
+	});
+	it("lists verses in a theme", () => {
+		expect(versesInTheme(verses, "love").map((v) => v.id)).toEqual(["1", "3"]);
+	});
+});
+
+describe("against the real data", () => {
+	const data = JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, "../public/verses.json"), "utf8"),
+	);
+	it("every date of a leap year maps to a real verse", () => {
+		for (let t = d(2028, 0, 1); t.getFullYear() === 2028; t.setDate(t.getDate() + 1)) {
+			expect(data.verses[verseOfTheDayIndex(t, data.verses.length)]).toBeTruthy();
+		}
+	});
+	it("verses without NIV fall back to WEB", () => {
+		const v = data.verses.find((x) => !x.text.niv);
+		const picked = pickVerseText(v, "niv", data.defaultTranslation);
+		expect(picked.translation).toBe("web");
+		expect(picked.isFallback).toBe(true);
+	});
+});

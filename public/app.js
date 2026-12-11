@@ -1,4 +1,19 @@
 import { createVerseImage } from "./share-image.js";
+import {
+	buildVerseUrl,
+	formatReference,
+	listFavoriteVerses,
+	listThemes,
+	normalizeTranslation,
+	parseFavorites,
+	parseVerseParams,
+	pickVerseText,
+	randomOtherIndex,
+	removeFavorite,
+	toggleFavorite,
+	verseOfTheDayIndex,
+	versesInTheme,
+} from "./verse-logic.js";
 
 // Configuration
 const config = {
@@ -17,9 +32,13 @@ let activeLayer = 1;
 const imageCache = new Map();
 
 // State
-let currentVerse = null;
+let currentVerse = null; // verses.json entry being shown
+let currentIndex = -1;
 let isLoading = false;
 let versesCache = null;
+// Translation shown; saved under "translation" when the visitor picks one.
+let currentTranslation = null;
+let renderToken = 0;
 
 // DOM Elements
 let verseCard;
@@ -28,6 +47,17 @@ let verseReference;
 let newVerseBtn;
 let shareBtn;
 let themeToggle;
+let translationSelect;
+let translationAbbr;
+let translationNotice;
+let dayLabel;
+let todayBtn;
+let themeBtn;
+let themeDialog;
+let favoriteBtn;
+let favoritesDialog;
+// Saved verse ids, newest first; stored as a JSON array under "favorites".
+let favorites = [];
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -231,92 +261,453 @@ async function setThemeText(theme) {
 }
 
 /**
- * Fetch and display a new verse
+ * Load verses.json once (the service worker serves it offline).
+ * @returns {Promise<object>}
+ */
+async function loadVerses() {
+	if (versesCache) return versesCache;
+	const response = await fetch("verses.json");
+	if (!response.ok) {
+		throw new Error(`HTTP error! status: ${response.status}`);
+	}
+	const data = await response.json();
+	if (!data || !Array.isArray(data.verses) || data.verses.length === 0) {
+		throw new Error("Invalid or empty verses data received in verses.json");
+	}
+	versesCache = data;
+	return data;
+}
+
+function defaultTranslation() {
+	return versesCache?.defaultTranslation || "web";
+}
+
+function translationInfo(key) {
+	return (
+		versesCache?.translations?.[key] || { abbr: key.toUpperCase(), name: key }
+	);
+}
+
+function readStorage(key) {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+function writeStorage(key, value) {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		// Storage can be unavailable (private mode, quota); the choice just won't persist.
+	}
+}
+
+/**
+ * The current verse as displayed: text in the chosen translation (or the
+ * fallback), the abbreviation actually shown and the full reference line.
+ */
+function displayedVerse(verse = currentVerse) {
+	const fallback = defaultTranslation();
+	const picked = pickVerseText(verse, currentTranslation, fallback);
+	const abbr = translationInfo(picked.translation).abbr;
+	const missingAbbr =
+		picked.isFallback && currentTranslation !== picked.translation
+			? translationInfo(currentTranslation).abbr
+			: null;
+	return {
+		text: picked.text,
+		translation: picked.translation,
+		abbr,
+		reference: verse.reference || "",
+		referenceLine: formatReference(verse.reference || "", abbr, missingAbbr),
+	};
+}
+
+/** Fill the translation <select> from verses.json. */
+function setupTranslationPicker() {
+	if (!translationSelect || !versesCache?.translations) return;
+	translationSelect.textContent = "";
+	for (const [key, info] of Object.entries(versesCache.translations)) {
+		const option = document.createElement("option");
+		option.value = key;
+		option.textContent = `${info.abbr} · ${info.name}`;
+		translationSelect.append(option);
+	}
+	translationSelect.value = currentTranslation;
+	updateTranslationControl();
+	translationSelect.disabled = false;
+}
+
+function updateTranslationControl() {
+	if (translationAbbr) {
+		translationAbbr.textContent = translationInfo(currentTranslation).abbr;
+	}
+	if (translationSelect && translationSelect.value !== currentTranslation) {
+		translationSelect.value = currentTranslation;
+	}
+}
+
+function setTranslation(key, { save = true } = {}) {
+	currentTranslation = normalizeTranslation(
+		key,
+		versesCache?.translations,
+		defaultTranslation(),
+	);
+	if (save) writeStorage("translation", currentTranslation);
+	updateTranslationControl();
+	if (currentVerse) renderVerse({ animate: false });
+}
+
+/** Index of today's verse, by the visitor's local date. */
+function todayIndex() {
+	return verseOfTheDayIndex(new Date(), versesCache?.verses?.length ?? 0);
+}
+
+/** Index of the verse with this id, or -1. */
+function indexOfId(id) {
+	if (!id || !versesCache) return -1;
+	return versesCache.verses.findIndex((v) => v.id === id);
+}
+
+/**
+ * Address-bar URL for a verse: today's verse keeps the clean page URL, any
+ * other verse gets ?v=<id>.
+ */
+function pageUrlFor(index) {
+	const id = index === todayIndex() ? null : versesCache.verses[index].id;
+	return buildVerseUrl(location.href, id);
+}
+
+/**
+ * Absolute link to share for the current verse. Always carries ?v= so it
+ * still opens this verse on another day, plus t= when the shown translation
+ * isn't the site default.
+ */
+function shareUrl() {
+	const shown = displayedVerse();
+	const t =
+		shown.translation === defaultTranslation() ? null : shown.translation;
+	return buildVerseUrl(location.href, currentVerse.id, t);
+}
+
+/**
+ * Show the verse at `index` of verses.json.
+ * @param {number} index
+ * @param {{ history?: "push" | "replace" | "none" }} [options]
+ *   push: a new history entry (in-app navigation); replace: fix up the current
+ *   entry (initial load); none: the URL already matches (popstate).
+ */
+function showVerse(index, { history = "push" } = {}) {
+	const verse = versesCache?.verses?.[index];
+	if (!verse) return;
+	currentIndex = index;
+	currentVerse = verse;
+	setThemeText(typeof verse.theme === "string" ? verse.theme : "");
+	renderVerse({ animate: true });
+	updateDayLabel();
+	document.title = `${verse.reference} · Daily Verse`;
+	themeBtn?.setAttribute("aria-label", `Browse verses about ${verse.theme}`);
+	updateFavoriteButton();
+
+	if (history !== "none") {
+		const url = pageUrlFor(index);
+		const state = { verseId: verse.id };
+		if (history === "replace") {
+			window.history.replaceState(state, "", url);
+		} else if (url !== location.href) {
+			window.history.pushState(state, "", url);
+		} else {
+			window.history.replaceState(state, "", url);
+		}
+	}
+}
+
+/** "Verse of the day · Dec 11" on today's verse, a way back to it otherwise. */
+function updateDayLabel() {
+	if (!dayLabel || !todayBtn) return;
+	const isToday = currentIndex === todayIndex();
+	const date = new Date().toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+	});
+	dayLabel.textContent = `Verse of the day · ${date}`;
+	dayLabel.hidden = !isToday;
+	todayBtn.hidden = isToday;
+}
+
+/** Show the verse the current URL points to (?v=), else today's verse. */
+function showVerseFromLocation({ history }) {
+	const { id } = parseVerseParams(location.search);
+	const index = indexOfId(id);
+	if (index >= 0) {
+		showVerse(index, { history });
+	} else {
+		// No or unknown id: today's verse, and drop the bad param from the URL.
+		showVerse(todayIndex(), {
+			history: history === "none" ? "replace" : history,
+		});
+	}
+}
+
+function showToday() {
+	if (!versesCache) return;
+	showVerse(todayIndex());
+}
+
+/**
+ * Write the current verse into the card.
+ * @param {{ animate: boolean }} options fade the text out and in when true
+ */
+function renderVerse({ animate }) {
+	if (!currentVerse) return;
+	const token = ++renderToken;
+	const shown = displayedVerse();
+
+	const paint = () => {
+		if (token !== renderToken) return;
+		verseText.textContent = shown.text || "Error: No verse text";
+		verseReference.textContent = shown.referenceLine;
+		verseText.classList.remove("fade-out");
+		verseReference.classList.remove("fade-out");
+	};
+
+	// NIV text must carry Biblica's notice wherever it is displayed.
+	const notice = translationInfo(shown.translation).notice;
+	if (translationNotice) {
+		translationNotice.textContent = notice || "";
+		translationNotice.hidden = !notice;
+	}
+
+	if (!animate) {
+		paint();
+		return;
+	}
+
+	verseCard.classList.add("loading");
+	verseText.classList.add("fade-out");
+	verseReference.classList.add("fade-out");
+	setTimeout(paint, config.fadeDelay);
+	setTimeout(() => {
+		if (token === renderToken) verseCard.classList.remove("loading");
+	}, config.fadeDelay + config.transitionDuration);
+}
+
+function showError(error) {
+	console.error("Error fetching verse:", error);
+	if (verseText) verseText.textContent = "Error fetching verse.";
+	if (verseReference) verseReference.textContent = "";
+	setThemeText("");
+}
+
+/**
+ * Show a random verse other than the current one.
  */
 async function fetchVerse() {
 	if (!verseCard || isLoading) {
 		return;
 	}
-
 	isLoading = true;
-	verseCard.classList.add("loading");
 	if (newVerseBtn) {
 		newVerseBtn.disabled = true;
 		newVerseBtn.classList.add("loading");
 	}
-
-	// Add fade-out classes
-	verseText.classList.add("fade-out");
-	verseReference.classList.add("fade-out");
-
 	try {
-		// Fetch verses from JSON file (cached after first load)
-		if (!versesCache) {
-			const response = await fetch("verses.json");
-			if (!response.ok) {
-				throw new Error(`HTTP error! status: ${response.status}`);
-			}
-			versesCache = await response.json();
-		}
-		const data = versesCache;
-
-		// Check if the nested 'verses' property is a non-empty array
-		if (!data || !Array.isArray(data.verses) || data.verses.length === 0) {
-			throw new Error("Invalid or empty verses data received in verses.json");
-		}
-
-		const versesArray = data.verses; // Get the actual array
-
-		// Get random verse from the verses array
-		const entry = versesArray[Math.floor(Math.random() * versesArray.length)];
-		// Compatibility shim: text is keyed by translation; show WEB until the picker lands.
-		const verse = { ...entry, text: entry.text?.web ?? entry.text };
-
-		// Update current verse for sharing
-		currentVerse = verse;
-
-		// Update theme immediately
-		if (verse && typeof verse.theme === "string") {
-			setThemeText(verse.theme);
-		} else {
-			setThemeText("");
-		}
-
-		// Update verse text and reference after fade out
+		const data = await loadVerses();
+		showVerse(randomOtherIndex(data.verses.length, currentIndex));
+	} catch (error) {
+		showError(error);
+	} finally {
+		isLoading = false;
 		setTimeout(() => {
-			if (verseText) {
-				verseText.textContent = verse.text || "Error: No verse text";
-				verseText.classList.remove("fade-out");
-			}
-
-			if (verseReference) {
-				verseReference.textContent = verse.reference || "";
-				verseReference.classList.remove("fade-out");
-			}
-
 			if (newVerseBtn) {
 				newVerseBtn.disabled = false;
 				newVerseBtn.classList.remove("loading");
 			}
 		}, config.fadeDelay);
-
-		// Remove loading class after fade-in and animations
-		setTimeout(() => {
-			if (verseCard) {
-				verseCard.classList.remove("loading");
-			}
-		}, config.fadeDelay + config.transitionDuration);
-	} catch (error) {
-		console.error("Error fetching verse:", error);
-		if (verseText) verseText.textContent = "Error fetching verse.";
-		if (verseReference) verseReference.textContent = "";
-		setThemeText("");
-	} finally {
-		isLoading = false;
-		if (verseCard?.classList.contains("loading")) {
-			verseCard.classList.remove("loading");
-		}
 	}
+}
+
+// Panels (<dialog> with showModal: focus trap, Esc and focus return are native)
+
+/**
+ * Open a panel dialog and move focus into it.
+ * @param {HTMLDialogElement} dialog
+ * @param {HTMLElement | null} [focusTarget]
+ */
+function openPanel(dialog, focusTarget) {
+	if (!dialog.open) dialog.showModal();
+	(focusTarget || dialog.querySelector(".panel-close"))?.focus();
+}
+
+function setupPanel(dialog) {
+	if (!dialog) return;
+	dialog.querySelector(".panel-close")?.addEventListener("click", () => {
+		dialog.close();
+	});
+	// A click on the backdrop lands on the <dialog> itself: close.
+	dialog.addEventListener("click", (event) => {
+		if (event.target === dialog) dialog.close();
+	});
+}
+
+function isPanelOpen() {
+	return Boolean(document.querySelector("dialog[open]"));
+}
+
+/**
+ * Build one row of a verse list: a button showing the reference and a
+ * one-line preview in the current translation.
+ * @param {object} verse
+ * @param {(index: number) => void} onChoose
+ * @returns {HTMLLIElement}
+ */
+function verseListItem(verse, onChoose) {
+	const index = versesCache.verses.indexOf(verse);
+	const shown = displayedVerse(verse);
+	const li = document.createElement("li");
+	li.className = "panel-row";
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "panel-item";
+	if (index === currentIndex) button.setAttribute("aria-current", "true");
+	const ref = document.createElement("span");
+	ref.className = "panel-ref";
+	// Mark previews that fell back (e.g. no NIV text) with the abbr shown.
+	ref.textContent =
+		shown.translation === currentTranslation
+			? shown.reference
+			: `${shown.reference} · ${shown.abbr}`;
+	const preview = document.createElement("span");
+	preview.className = "panel-preview";
+	preview.textContent = shown.text;
+	button.append(ref, preview);
+	button.addEventListener("click", () => onChoose(index));
+	li.append(button);
+	return li;
+}
+
+/** Choose a verse from a panel: show it (new history entry) and close. */
+function chooseFromPanel(dialog, index) {
+	dialog.close();
+	if (index !== currentIndex) showVerse(index);
+}
+
+function renderThemePanel(theme) {
+	const select = document.getElementById("themeDialogSelect");
+	const list = document.getElementById("themeDialogList");
+	const count = document.getElementById("themeDialogCount");
+	const title = document.getElementById("themeDialogTitle");
+	const verses = versesInTheme(versesCache.verses, theme);
+	if (select) select.value = theme;
+	if (title) title.textContent = `Verses about ${theme}`;
+	if (count) count.textContent = `${verses.length} verses`;
+	list.textContent = "";
+	for (const verse of verses) {
+		list.append(verseListItem(verse, (i) => chooseFromPanel(themeDialog, i)));
+	}
+	list.scrollTop = 0;
+}
+
+function openThemePanel() {
+	if (!themeDialog || !versesCache || !currentVerse) return;
+	const select = document.getElementById("themeDialogSelect");
+	if (select && select.options.length === 0) {
+		for (const theme of listThemes(versesCache.verses).sort()) {
+			const option = document.createElement("option");
+			option.value = theme;
+			option.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+			select.append(option);
+		}
+		select.addEventListener("change", () => renderThemePanel(select.value));
+	}
+	renderThemePanel(currentVerse.theme);
+	openPanel(themeDialog, themeDialog.querySelector('[aria-current="true"]'));
+}
+
+// Favorites
+
+function loadFavorites() {
+	favorites = parseFavorites(
+		readStorage("favorites"),
+		versesCache?.verses.map((v) => v.id),
+	);
+}
+
+function saveFavorites() {
+	writeStorage("favorites", JSON.stringify(favorites));
+}
+
+function updateFavoriteButton() {
+	if (!favoriteBtn || !currentVerse) return;
+	const saved = favorites.includes(currentVerse.id);
+	favoriteBtn.setAttribute("aria-pressed", String(saved));
+	favoriteBtn.setAttribute(
+		"aria-label",
+		saved ? "Remove from favorites" : "Save to favorites",
+	);
+}
+
+function toggleCurrentFavorite() {
+	if (!currentVerse) return;
+	const result = toggleFavorite(favorites, currentVerse.id);
+	favorites = result.favorites;
+	saveFavorites();
+	updateFavoriteButton();
+	showToast(
+		result.added
+			? `${currentVerse.reference} saved to favorites`
+			: `${currentVerse.reference} removed from favorites`,
+		result.added ? "success" : "",
+	);
+}
+
+function renderFavoritesPanel() {
+	const list = document.getElementById("favoritesList");
+	const empty = document.getElementById("favoritesEmpty");
+	const verses = listFavoriteVerses(favorites, versesCache.verses);
+	list.textContent = "";
+	empty.hidden = verses.length > 0;
+	list.hidden = verses.length === 0;
+	for (const verse of verses) {
+		const li = verseListItem(verse, (i) => chooseFromPanel(favoritesDialog, i));
+		const remove = document.createElement("button");
+		remove.type = "button";
+		remove.className = "panel-remove";
+		remove.setAttribute(
+			"aria-label",
+			`Remove ${verse.reference} from favorites`,
+		);
+		remove.innerHTML =
+			'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+		remove.addEventListener("click", () => removeFromFavoritesPanel(verse));
+		li.append(remove);
+		list.append(li);
+	}
+}
+
+function removeFromFavoritesPanel(verse) {
+	const list = document.getElementById("favoritesList");
+	const position = favorites.indexOf(verse.id);
+	favorites = removeFavorite(favorites, verse.id);
+	saveFavorites();
+	updateFavoriteButton();
+	renderFavoritesPanel();
+	showToast(`${verse.reference} removed from favorites`);
+	// Keep keyboard focus in the list: the row that took its place, else the
+	// one above, else the close button.
+	const removeButtons = list.querySelectorAll(".panel-remove");
+	const next =
+		removeButtons[Math.min(position, removeButtons.length - 1)] ||
+		favoritesDialog.querySelector(".panel-close");
+	next?.focus();
+}
+
+function openFavoritesPanel() {
+	if (!favoritesDialog || !versesCache) return;
+	renderFavoritesPanel();
+	openPanel(favoritesDialog);
 }
 
 // Functions
@@ -339,34 +730,37 @@ function toggleTheme() {
 async function shareVerse() {
 	if (!currentVerse) return;
 
-	const shareText = `${currentVerse.text}\n\n— ${currentVerse.reference}`;
+	const shown = displayedVerse();
+	const shareText = `${shown.text}\n\n— ${shown.reference} (${shown.abbr})`;
+	const url = shareUrl();
 
 	if (navigator.share) {
 		try {
 			await navigator.share({
-				title: "Daily Verse",
+				title: `${shown.reference} · Daily Verse`,
 				text: shareText,
+				url,
 			});
 		} catch (error) {
 			if (error.name !== "AbortError") {
-				fallbackShare(shareText);
+				fallbackShare(`${shareText}\n${url}`);
 			}
 		}
 	} else {
-		fallbackShare(shareText);
+		fallbackShare(`${shareText}\n${url}`);
 	}
 }
 
 async function saveVerseImage() {
 	if (!currentVerse) return;
 	try {
-		const t = currentVerse.text;
+		const shown = displayedVerse();
 		const blob = await createVerseImage({
-			text: typeof t === "string" ? t : t?.web,
-			reference: currentVerse.reference,
+			text: shown.text,
+			reference: shown.reference,
 			theme: currentVerse.theme,
 			dark: document.documentElement.getAttribute("data-theme") === "dark",
-			translationAbbr: typeof t === "string" ? undefined : "WEB",
+			translationAbbr: shown.abbr,
 		});
 		const name = `${currentVerse.reference
 			.toLowerCase()
@@ -439,6 +833,15 @@ function init() {
 	newVerseBtn = document.getElementById("newVerseBtn");
 	shareBtn = document.getElementById("shareBtn");
 	themeToggle = document.getElementById("themeToggle");
+	translationSelect = document.getElementById("translationSelect");
+	translationAbbr = document.getElementById("translationAbbr");
+	translationNotice = document.getElementById("translationNotice");
+	dayLabel = document.getElementById("dayLabel");
+	todayBtn = document.getElementById("todayBtn");
+	themeBtn = document.getElementById("themeBtn");
+	themeDialog = document.getElementById("themeDialog");
+	favoriteBtn = document.getElementById("favoriteBtn");
+	favoritesDialog = document.getElementById("favoritesDialog");
 
 	// Verify all required elements exist
 	if (
@@ -455,6 +858,27 @@ function init() {
 	newVerseBtn.addEventListener("click", fetchVerse);
 	shareBtn.addEventListener("click", shareVerse);
 	themeToggle.addEventListener("click", toggleTheme);
+	translationSelect?.addEventListener("change", () => {
+		setTranslation(translationSelect.value);
+	});
+	todayBtn?.addEventListener("click", showToday);
+	themeBtn?.addEventListener("click", openThemePanel);
+	setupPanel(themeDialog);
+	favoriteBtn?.addEventListener("click", toggleCurrentFavorite);
+	document
+		.getElementById("favoritesBtn")
+		?.addEventListener("click", openFavoritesPanel);
+	setupPanel(favoritesDialog);
+	// Keep favorites in step with other open tabs.
+	window.addEventListener("storage", (event) => {
+		if (event.key !== "favorites" || !versesCache) return;
+		loadFavorites();
+		updateFavoriteButton();
+		if (favoritesDialog?.open) renderFavoritesPanel();
+	});
+	window.addEventListener("popstate", () => {
+		if (versesCache) showVerseFromLocation({ history: "none" });
+	});
 	document
 		.getElementById("saveImageBtn")
 		?.addEventListener("click", saveVerseImage);
@@ -464,13 +888,21 @@ function init() {
 		// Ignore key events when typing in input fields
 		if (
 			event.target.tagName === "INPUT" ||
-			event.target.tagName === "TEXTAREA"
+			event.target.tagName === "TEXTAREA" ||
+			event.target.tagName === "SELECT"
 		) {
+			return;
+		}
+		// Leave browser shortcuts (Cmd/Ctrl+F, Cmd+S, ...) alone, and let an
+		// open panel handle its own keys (Esc closes it natively).
+		if (event.metaKey || event.ctrlKey || event.altKey || isPanelOpen()) {
 			return;
 		}
 
 		switch (event.key) {
 			case " ":
+				// Space on a focused button or link activates it natively.
+				if (event.target.closest?.("button, a")) break;
 				event.preventDefault();
 				if (!isLoading) {
 					newVerseBtn.click();
@@ -490,6 +922,11 @@ function init() {
 			case "I":
 				event.preventDefault();
 				document.getElementById("saveImageBtn")?.click();
+				break;
+			case "f":
+			case "F":
+				event.preventDefault();
+				toggleCurrentFavorite();
 				break;
 			case "?":
 			case "h":
@@ -512,8 +949,31 @@ function init() {
 		}
 	});
 
-	// Fetch initial verse
-	fetchVerse();
+	// Load the verses, then show the first one
+	start();
+}
+
+async function start() {
+	try {
+		await loadVerses();
+	} catch (error) {
+		showError(error);
+		return;
+	}
+	currentTranslation = normalizeTranslation(
+		readStorage("translation"),
+		versesCache.translations,
+		defaultTranslation(),
+	);
+	// A shared link's t= shows that translation for this visit only; the
+	// visitor's saved choice is untouched unless they pick one themselves.
+	const { translation: linkTranslation } = parseVerseParams(location.search);
+	if (linkTranslation && versesCache.translations[linkTranslation]) {
+		currentTranslation = linkTranslation;
+	}
+	setupTranslationPicker();
+	loadFavorites();
+	showVerseFromLocation({ history: "replace" });
 }
 
 // Run initialization
