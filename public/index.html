@@ -61,6 +61,16 @@
     <a href="#main-content" class="skip-link">Skip to content</a>
     <header>
       <span class="wordmark" aria-hidden="true">Verses</span>
+      <div class="translation-picker">
+        <label for="translationSelect" class="visually-hidden">Bible translation</label>
+        <span class="translation-abbr" id="translationAbbr" aria-hidden="true">WEB</span>
+        <svg class="translation-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 9l6 6 6-6" />
+        </svg>
+        <select id="translationSelect" disabled>
+          <option value="web">WEB · World English Bible</option>
+        </select>
+      </div>
       <button id="themeToggle" aria-label="Toggle dark mode">
         <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -97,6 +107,7 @@
         </button>
       </div>
     </main>
+    <p class="translation-notice" id="translationNotice" hidden></p>
   </div>
   
   <!-- JS_FILENAME --><script src="app.js"></script>

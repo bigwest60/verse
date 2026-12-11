@@ -359,6 +359,80 @@ header {
 	opacity: 1;
 }
 
+/* Translation picker: a native <select> laid transparently over a compact
+   "KJV ▾" pill, so the open list shows full names but the header stays small. */
+.translation-picker {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	height: 36px;
+	padding: 0 0.6rem 0 0.75rem;
+	border-radius: 999px;
+	border: 1.5px solid var(--border-color);
+	background: color-mix(in srgb, var(--card-background) 70%, transparent);
+	color: var(--text-color);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	flex-shrink: 0;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+
+.translation-picker:hover {
+	border-color: color-mix(in srgb, var(--text-color) 45%, transparent);
+}
+
+.translation-picker:has(select:focus-visible) {
+	box-shadow:
+		0 0 0 2px var(--background-color),
+		0 0 0 4px var(--focus-outline-color);
+}
+
+.translation-chevron {
+	width: 14px;
+	height: 14px;
+	stroke: var(--text-color);
+}
+
+.translation-picker select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	/* 16px keeps iOS Safari from zooming on focus */
+	font-size: 16px;
+	border: 0;
+	appearance: none;
+}
+
+.translation-picker select:disabled {
+	cursor: default;
+}
+
+/* Copyright notice shown only while NIV text is displayed */
+.translation-notice {
+	position: relative;
+	z-index: 5;
+	max-width: var(--max-width);
+	margin: 0 auto var(--spacing-md);
+	padding: var(--spacing-xs) var(--spacing-md);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	text-align: center;
+	color: var(--text-color);
+	background: color-mix(in srgb, var(--card-background) 80%, transparent);
+	border-radius: var(--border-radius-md);
+}
+
+.translation-notice[hidden] {
+	display: none;
+}
+
 /* Icon button base styles */
 header #themeToggle,
 header .share-button,
@@ -464,6 +538,30 @@ header .help-button:hover {
 
 /* Media Queries */
 @media (max-width: 640px) {
+	header {
+		padding: 0.75rem;
+		gap: 0.25rem;
+	}
+
+	header #themeToggle,
+	header .share-button,
+	header .help-button {
+		width: 40px;
+		height: 40px;
+	}
+
+	.wordmark {
+		font-size: 0.9375rem;
+	}
+
+	.translation-picker {
+		margin-right: 0.25rem;
+	}
+
+	.translation-notice {
+		margin: 0 var(--spacing-md) var(--spacing-md);
+	}
+
 	.verse-text {
 		font-size: 1.25rem;
 	}

@@ -1,4 +1,10 @@
 import { createVerseImage } from "./share-image.js";
+import {
+	formatReference,
+	normalizeTranslation,
+	pickVerseText,
+	randomOtherIndex,
+} from "./verse-logic.js";
 
 // Configuration
 const config = {
@@ -17,9 +23,13 @@ let activeLayer = 1;
 const imageCache = new Map();
 
 // State
-let currentVerse = null;
+let currentVerse = null; // verses.json entry being shown
+let currentIndex = -1;
 let isLoading = false;
 let versesCache = null;
+// Translation shown; saved under "translation" when the visitor picks one.
+let currentTranslation = null;
+let renderToken = 0;
 
 // DOM Elements
 let verseCard;
@@ -28,6 +38,9 @@ let verseReference;
 let newVerseBtn;
 let shareBtn;
 let themeToggle;
+let translationSelect;
+let translationAbbr;
+let translationNotice;
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -231,91 +244,188 @@ async function setThemeText(theme) {
 }
 
 /**
- * Fetch and display a new verse
+ * Load verses.json once (the service worker serves it offline).
+ * @returns {Promise<object>}
+ */
+async function loadVerses() {
+	if (versesCache) return versesCache;
+	const response = await fetch("verses.json");
+	if (!response.ok) {
+		throw new Error(`HTTP error! status: ${response.status}`);
+	}
+	const data = await response.json();
+	if (!data || !Array.isArray(data.verses) || data.verses.length === 0) {
+		throw new Error("Invalid or empty verses data received in verses.json");
+	}
+	versesCache = data;
+	return data;
+}
+
+function defaultTranslation() {
+	return versesCache?.defaultTranslation || "web";
+}
+
+function translationInfo(key) {
+	return (
+		versesCache?.translations?.[key] || { abbr: key.toUpperCase(), name: key }
+	);
+}
+
+function readStorage(key) {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+function writeStorage(key, value) {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		// Storage can be unavailable (private mode, quota); the choice just won't persist.
+	}
+}
+
+/**
+ * The current verse as displayed: text in the chosen translation (or the
+ * fallback), the abbreviation actually shown and the full reference line.
+ */
+function displayedVerse(verse = currentVerse) {
+	const fallback = defaultTranslation();
+	const picked = pickVerseText(verse, currentTranslation, fallback);
+	const abbr = translationInfo(picked.translation).abbr;
+	const missingAbbr =
+		picked.isFallback && currentTranslation !== picked.translation
+			? translationInfo(currentTranslation).abbr
+			: null;
+	return {
+		text: picked.text,
+		translation: picked.translation,
+		abbr,
+		reference: verse.reference || "",
+		referenceLine: formatReference(verse.reference || "", abbr, missingAbbr),
+	};
+}
+
+/** Fill the translation <select> from verses.json. */
+function setupTranslationPicker() {
+	if (!translationSelect || !versesCache?.translations) return;
+	translationSelect.textContent = "";
+	for (const [key, info] of Object.entries(versesCache.translations)) {
+		const option = document.createElement("option");
+		option.value = key;
+		option.textContent = `${info.abbr} · ${info.name}`;
+		translationSelect.append(option);
+	}
+	translationSelect.value = currentTranslation;
+	updateTranslationControl();
+	translationSelect.disabled = false;
+}
+
+function updateTranslationControl() {
+	if (translationAbbr) {
+		translationAbbr.textContent = translationInfo(currentTranslation).abbr;
+	}
+	if (translationSelect && translationSelect.value !== currentTranslation) {
+		translationSelect.value = currentTranslation;
+	}
+}
+
+function setTranslation(key, { save = true } = {}) {
+	currentTranslation = normalizeTranslation(
+		key,
+		versesCache?.translations,
+		defaultTranslation(),
+	);
+	if (save) writeStorage("translation", currentTranslation);
+	updateTranslationControl();
+	if (currentVerse) renderVerse({ animate: false });
+}
+
+/**
+ * Show the verse at `index` of verses.json.
+ * @param {number} index
+ */
+function showVerse(index) {
+	const verse = versesCache?.verses?.[index];
+	if (!verse) return;
+	currentIndex = index;
+	currentVerse = verse;
+	setThemeText(typeof verse.theme === "string" ? verse.theme : "");
+	renderVerse({ animate: true });
+}
+
+/**
+ * Write the current verse into the card.
+ * @param {{ animate: boolean }} options fade the text out and in when true
+ */
+function renderVerse({ animate }) {
+	if (!currentVerse) return;
+	const token = ++renderToken;
+	const shown = displayedVerse();
+
+	const paint = () => {
+		if (token !== renderToken) return;
+		verseText.textContent = shown.text || "Error: No verse text";
+		verseReference.textContent = shown.referenceLine;
+		verseText.classList.remove("fade-out");
+		verseReference.classList.remove("fade-out");
+	};
+
+	// NIV text must carry Biblica's notice wherever it is displayed.
+	const notice = translationInfo(shown.translation).notice;
+	if (translationNotice) {
+		translationNotice.textContent = notice || "";
+		translationNotice.hidden = !notice;
+	}
+
+	if (!animate) {
+		paint();
+		return;
+	}
+
+	verseCard.classList.add("loading");
+	verseText.classList.add("fade-out");
+	verseReference.classList.add("fade-out");
+	setTimeout(paint, config.fadeDelay);
+	setTimeout(() => {
+		if (token === renderToken) verseCard.classList.remove("loading");
+	}, config.fadeDelay + config.transitionDuration);
+}
+
+function showError(error) {
+	console.error("Error fetching verse:", error);
+	if (verseText) verseText.textContent = "Error fetching verse.";
+	if (verseReference) verseReference.textContent = "";
+	setThemeText("");
+}
+
+/**
+ * Show a random verse other than the current one.
  */
 async function fetchVerse() {
 	if (!verseCard || isLoading) {
 		return;
 	}
-
 	isLoading = true;
-	verseCard.classList.add("loading");
 	if (newVerseBtn) {
 		newVerseBtn.disabled = true;
 		newVerseBtn.classList.add("loading");
 	}
-
-	// Add fade-out classes
-	verseText.classList.add("fade-out");
-	verseReference.classList.add("fade-out");
-
 	try {
-		// Fetch verses from JSON file (cached after first load)
-		if (!versesCache) {
-			const response = await fetch("verses.json");
-			if (!response.ok) {
-				throw new Error(`HTTP error! status: ${response.status}`);
-			}
-			versesCache = await response.json();
-		}
-		const data = versesCache;
-
-		// Check if the nested 'verses' property is a non-empty array
-		if (!data || !Array.isArray(data.verses) || data.verses.length === 0) {
-			throw new Error("Invalid or empty verses data received in verses.json");
-		}
-
-		const versesArray = data.verses; // Get the actual array
-
-		// Get random verse from the verses array
-		const entry = versesArray[Math.floor(Math.random() * versesArray.length)];
-		// Compatibility shim: text is keyed by translation; show WEB until the picker lands.
-		const verse = { ...entry, text: entry.text?.web ?? entry.text };
-
-		// Update current verse for sharing
-		currentVerse = verse;
-
-		// Update theme immediately
-		if (verse && typeof verse.theme === "string") {
-			setThemeText(verse.theme);
-		} else {
-			setThemeText("");
-		}
-
-		// Update verse text and reference after fade out
+		const data = await loadVerses();
+		showVerse(randomOtherIndex(data.verses.length, currentIndex));
+	} catch (error) {
+		showError(error);
+	} finally {
+		isLoading = false;
 		setTimeout(() => {
-			if (verseText) {
-				verseText.textContent = verse.text || "Error: No verse text";
-				verseText.classList.remove("fade-out");
-			}
-
-			if (verseReference) {
-				verseReference.textContent = verse.reference || "";
-				verseReference.classList.remove("fade-out");
-			}
-
 			if (newVerseBtn) {
 				newVerseBtn.disabled = false;
 				newVerseBtn.classList.remove("loading");
 			}
 		}, config.fadeDelay);
-
-		// Remove loading class after fade-in and animations
-		setTimeout(() => {
-			if (verseCard) {
-				verseCard.classList.remove("loading");
-			}
-		}, config.fadeDelay + config.transitionDuration);
-	} catch (error) {
-		console.error("Error fetching verse:", error);
-		if (verseText) verseText.textContent = "Error fetching verse.";
-		if (verseReference) verseReference.textContent = "";
-		setThemeText("");
-	} finally {
-		isLoading = false;
-		if (verseCard?.classList.contains("loading")) {
-			verseCard.classList.remove("loading");
-		}
 	}
 }
 
@@ -339,7 +449,8 @@ function toggleTheme() {
 async function shareVerse() {
 	if (!currentVerse) return;
 
-	const shareText = `${currentVerse.text}\n\n— ${currentVerse.reference}`;
+	const shown = displayedVerse();
+	const shareText = `${shown.text}\n\n— ${shown.reference} (${shown.abbr})`;
 
 	if (navigator.share) {
 		try {
@@ -360,13 +471,13 @@ async function shareVerse() {
 async function saveVerseImage() {
 	if (!currentVerse) return;
 	try {
-		const t = currentVerse.text;
+		const shown = displayedVerse();
 		const blob = await createVerseImage({
-			text: typeof t === "string" ? t : t?.web,
-			reference: currentVerse.reference,
+			text: shown.text,
+			reference: shown.reference,
 			theme: currentVerse.theme,
 			dark: document.documentElement.getAttribute("data-theme") === "dark",
-			translationAbbr: typeof t === "string" ? undefined : "WEB",
+			translationAbbr: shown.abbr,
 		});
 		const name = `${currentVerse.reference
 			.toLowerCase()
@@ -439,6 +550,9 @@ function init() {
 	newVerseBtn = document.getElementById("newVerseBtn");
 	shareBtn = document.getElementById("shareBtn");
 	themeToggle = document.getElementById("themeToggle");
+	translationSelect = document.getElementById("translationSelect");
+	translationAbbr = document.getElementById("translationAbbr");
+	translationNotice = document.getElementById("translationNotice");
 
 	// Verify all required elements exist
 	if (
@@ -455,6 +569,9 @@ function init() {
 	newVerseBtn.addEventListener("click", fetchVerse);
 	shareBtn.addEventListener("click", shareVerse);
 	themeToggle.addEventListener("click", toggleTheme);
+	translationSelect?.addEventListener("change", () => {
+		setTranslation(translationSelect.value);
+	});
 	document
 		.getElementById("saveImageBtn")
 		?.addEventListener("click", saveVerseImage);
@@ -464,8 +581,13 @@ function init() {
 		// Ignore key events when typing in input fields
 		if (
 			event.target.tagName === "INPUT" ||
-			event.target.tagName === "TEXTAREA"
+			event.target.tagName === "TEXTAREA" ||
+			event.target.tagName === "SELECT"
 		) {
+			return;
+		}
+		// Leave browser shortcuts (Cmd/Ctrl+F, Cmd+S, ...) alone.
+		if (event.metaKey || event.ctrlKey || event.altKey) {
 			return;
 		}
 
@@ -512,7 +634,23 @@ function init() {
 		}
 	});
 
-	// Fetch initial verse
+	// Load the verses, then show the first one
+	start();
+}
+
+async function start() {
+	try {
+		await loadVerses();
+	} catch (error) {
+		showError(error);
+		return;
+	}
+	currentTranslation = normalizeTranslation(
+		readStorage("translation"),
+		versesCache.translations,
+		defaultTranslation(),
+	);
+	setupTranslationPicker();
 	fetchVerse();
 }
 
