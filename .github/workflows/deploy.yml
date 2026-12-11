@@ -33,6 +33,11 @@ jobs:
       # Generate theme background images (skipped by --ignore-scripts above)
       - run: node src/download-images.js
 
+      # Fail the workflow (and skip deploy) on broken tests or lint errors
+      - run: npm test
+
+      - run: npm run lint
+
       - run: npm run build
 
       - run: npm run static
