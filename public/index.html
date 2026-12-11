@@ -98,6 +98,13 @@
     <main id="main-content">
       <h1 class="visually-hidden">Daily Bible Verse</h1>
       <div class="verse-card" id="verseCard" aria-live="polite">
+        <p class="verse-day">
+          <span id="dayLabel">Verse of the day</span>
+          <button type="button" class="today-button" id="todayBtn" hidden>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 18l-6-6 6-6" /></svg>
+            Today's verse
+          </button>
+        </p>
         <p class="verse-theme">LOADING...</p>
         <p class="verse-text" id="verse-text">Loading verse...</p>
         <p class="verse-reference" id="verse-reference"></p>

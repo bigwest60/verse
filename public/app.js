@@ -1,9 +1,12 @@
 import { createVerseImage } from "./share-image.js";
 import {
+	buildVerseUrl,
 	formatReference,
 	normalizeTranslation,
+	parseVerseParams,
 	pickVerseText,
 	randomOtherIndex,
+	verseOfTheDayIndex,
 } from "./verse-logic.js";
 
 // Configuration
@@ -41,6 +44,8 @@ let themeToggle;
 let translationSelect;
 let translationAbbr;
 let translationNotice;
+let dayLabel;
+let todayBtn;
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -343,17 +348,98 @@ function setTranslation(key, { save = true } = {}) {
 	if (currentVerse) renderVerse({ animate: false });
 }
 
+/** Index of today's verse, by the visitor's local date. */
+function todayIndex() {
+	return verseOfTheDayIndex(new Date(), versesCache?.verses?.length ?? 0);
+}
+
+/** Index of the verse with this id, or -1. */
+function indexOfId(id) {
+	if (!id || !versesCache) return -1;
+	return versesCache.verses.findIndex((v) => v.id === id);
+}
+
+/**
+ * Address-bar URL for a verse: today's verse keeps the clean page URL, any
+ * other verse gets ?v=<id>.
+ */
+function pageUrlFor(index) {
+	const id = index === todayIndex() ? null : versesCache.verses[index].id;
+	return buildVerseUrl(location.href, id);
+}
+
+/**
+ * Absolute link to share for the current verse. Always carries ?v= so it
+ * still opens this verse on another day, plus t= when the shown translation
+ * isn't the site default.
+ */
+function shareUrl() {
+	const shown = displayedVerse();
+	const t =
+		shown.translation === defaultTranslation() ? null : shown.translation;
+	return buildVerseUrl(location.href, currentVerse.id, t);
+}
+
 /**
  * Show the verse at `index` of verses.json.
  * @param {number} index
+ * @param {{ history?: "push" | "replace" | "none" }} [options]
+ *   push: a new history entry (in-app navigation); replace: fix up the current
+ *   entry (initial load); none: the URL already matches (popstate).
  */
-function showVerse(index) {
+function showVerse(index, { history = "push" } = {}) {
 	const verse = versesCache?.verses?.[index];
 	if (!verse) return;
 	currentIndex = index;
 	currentVerse = verse;
 	setThemeText(typeof verse.theme === "string" ? verse.theme : "");
 	renderVerse({ animate: true });
+	updateDayLabel();
+	document.title = `${verse.reference} · Daily Verse`;
+
+	if (history !== "none") {
+		const url = pageUrlFor(index);
+		const state = { verseId: verse.id };
+		if (history === "replace") {
+			window.history.replaceState(state, "", url);
+		} else if (url !== location.href) {
+			window.history.pushState(state, "", url);
+		} else {
+			window.history.replaceState(state, "", url);
+		}
+	}
+}
+
+/** "Verse of the day · Dec 11" on today's verse, a way back to it otherwise. */
+function updateDayLabel() {
+	if (!dayLabel || !todayBtn) return;
+	const isToday = currentIndex === todayIndex();
+	const date = new Date().toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+	});
+	dayLabel.textContent = `Verse of the day · ${date}`;
+	dayLabel.hidden = !isToday;
+	todayBtn.hidden = isToday;
+}
+
+/** Show the verse the current URL points to (?v=), else today's verse. */
+function showVerseFromLocation({ history }) {
+	const { id } = parseVerseParams(location.search);
+	const index = indexOfId(id);
+	if (index >= 0) {
+		showVerse(index, { history });
+	} else {
+		// No or unknown id: today's verse, and drop the bad param from the URL.
+		showVerse(todayIndex(), {
+			history: history === "none" ? "replace" : history,
+		});
+	}
+}
+
+function showToday() {
+	if (!versesCache) return;
+	showVerse(todayIndex());
 }
 
 /**
@@ -451,20 +537,22 @@ async function shareVerse() {
 
 	const shown = displayedVerse();
 	const shareText = `${shown.text}\n\n— ${shown.reference} (${shown.abbr})`;
+	const url = shareUrl();
 
 	if (navigator.share) {
 		try {
 			await navigator.share({
-				title: "Daily Verse",
+				title: `${shown.reference} · Daily Verse`,
 				text: shareText,
+				url,
 			});
 		} catch (error) {
 			if (error.name !== "AbortError") {
-				fallbackShare(shareText);
+				fallbackShare(`${shareText}\n${url}`);
 			}
 		}
 	} else {
-		fallbackShare(shareText);
+		fallbackShare(`${shareText}\n${url}`);
 	}
 }
 
@@ -553,6 +641,8 @@ function init() {
 	translationSelect = document.getElementById("translationSelect");
 	translationAbbr = document.getElementById("translationAbbr");
 	translationNotice = document.getElementById("translationNotice");
+	dayLabel = document.getElementById("dayLabel");
+	todayBtn = document.getElementById("todayBtn");
 
 	// Verify all required elements exist
 	if (
@@ -571,6 +661,10 @@ function init() {
 	themeToggle.addEventListener("click", toggleTheme);
 	translationSelect?.addEventListener("change", () => {
 		setTranslation(translationSelect.value);
+	});
+	todayBtn?.addEventListener("click", showToday);
+	window.addEventListener("popstate", () => {
+		if (versesCache) showVerseFromLocation({ history: "none" });
 	});
 	document
 		.getElementById("saveImageBtn")
@@ -650,8 +744,14 @@ async function start() {
 		versesCache.translations,
 		defaultTranslation(),
 	);
+	// A shared link's t= shows that translation for this visit only; the
+	// visitor's saved choice is untouched unless they pick one themselves.
+	const { translation: linkTranslation } = parseVerseParams(location.search);
+	if (linkTranslation && versesCache.translations[linkTranslation]) {
+		currentTranslation = linkTranslation;
+	}
 	setupTranslationPicker();
-	fetchVerse();
+	showVerseFromLocation({ history: "replace" });
 }
 
 // Run initialization

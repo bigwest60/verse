@@ -207,6 +207,53 @@ main {
 	text-shadow: var(--text-shadow);
 }
 
+/* "Verse of the day · Dec 11", or a way back to it */
+.verse-day {
+	min-height: 32px;
+	margin: 0 0 var(--spacing-xs);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	color: var(--text-color);
+	opacity: 0.75;
+}
+
+.verse-day:has(.today-button:not([hidden])) {
+	opacity: 1;
+}
+
+.verse-day [hidden] {
+	display: none;
+}
+
+.today-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: 32px;
+	padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.today-button svg {
+	width: 14px;
+	height: 14px;
+}
+
+.today-button:hover {
+	background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
 .verse-text {
 	font-family: var(--font-verse);
 	font-size: 1.5rem;
