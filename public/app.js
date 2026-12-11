@@ -473,6 +473,18 @@ if (document.readyState === "loading") {
 	init();
 }
 
+// Register the offline service worker (relative URL: site is served under /verse/)
+function registerServiceWorker() {
+	if (!("serviceWorker" in navigator)) return;
+	const register = () =>
+		navigator.serviceWorker.register("sw.js").catch((err) => {
+			console.warn("Service worker registration failed:", err);
+		});
+	if (document.readyState === "complete") register();
+	else window.addEventListener("load", register);
+}
+registerServiceWorker();
+
 /**
  * Displays a toast notification.
  * @param {string} message The message to display.

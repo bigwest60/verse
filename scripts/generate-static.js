@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,6 +127,7 @@ function generateStaticSite() {
 		// 'help.html',
 		"manifest.json",
 		"verses.json",
+		"sw.js",
 		// Icons
 		"icon-192.png",
 		"icon-512.png",
@@ -150,6 +152,44 @@ function generateStaticSite() {
 			console.warn(`  Warning: Asset not found, skipping copy: ${sourcePath}`);
 		}
 	});
+
+	// 4b. Inject the precache list and build version into dist/sw.js
+	try {
+		const precacheUrls = [
+			"./",
+			"index.html",
+			"help.html",
+			jsFilename,
+			cssFilename,
+			"verses.json",
+			"manifest.json",
+			"icon-192.png",
+			"icon-512.png",
+			"icon.svg",
+			"apple-touch-icon.png",
+			"favicon.ico",
+		].filter((u) => u === "./" || fs.existsSync(path.join(DIST_DIR, u)));
+		// Version = hash of the list and the bytes of every file in it, so any
+		// content change produces a new sw.js and a new cache.
+		const hash = crypto.createHash("sha256");
+		for (const u of precacheUrls) {
+			hash.update(u);
+			if (u !== "./") hash.update(fs.readFileSync(path.join(DIST_DIR, u)));
+		}
+		const version = hash.digest("hex").slice(0, 12);
+		const swPath = path.join(DIST_DIR, "sw.js");
+		const sw = fs
+			.readFileSync(swPath, "utf8")
+			.replace('"__BUILD_VERSION__"', () => JSON.stringify(version))
+			.replace('"__PRECACHE_URLS__"', () => JSON.stringify(precacheUrls));
+		fs.writeFileSync(swPath, sw);
+		console.log(
+			`  Injected service worker precache (${precacheUrls.length} files, version ${version})`,
+		);
+	} catch (e) {
+		console.error("  Error injecting service worker precache:", e);
+		process.exit(1);
+	}
 
 	// 5. Copy images directory
 	const imagesSourceDir = path.join(PUBLIC_DIR, "images");
