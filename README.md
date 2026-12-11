@@ -1,6 +1,6 @@
 # Verse — Bible Verse Website
 
-A simple, elegant website that displays random Bible verses with themed background images. Live at [dailyverse.online](https://dailyverse.online).
+A simple, elegant website that displays random Bible verses with themed background images. Live at [bigwest60.github.io/verse](https://bigwest60.github.io/verse/).
 
 ## Features
 

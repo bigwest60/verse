@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Bible verse website (dailyverse.online) using Express 5 server with ESM modules, esbuild bundling, and PostCSS. Static site generation to `dist/` for deployment.
+Bible verse website (bigwest60.github.io/verse) using Express 5 server with ESM modules, esbuild bundling, and PostCSS. Static site generation to `dist/` for deployment.
 
 ## Build & Run Commands
 

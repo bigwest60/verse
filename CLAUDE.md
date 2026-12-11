@@ -1,6 +1,6 @@
 # Verse — Bible Verse Website
 
-Daily verse website at dailyverse.online. Express 5, vanilla JS, esbuild, PostCSS, sharp.
+Daily verse website at bigwest60.github.io/verse. Express 5, vanilla JS, esbuild, PostCSS, sharp.
 
 ## Skill routing
 

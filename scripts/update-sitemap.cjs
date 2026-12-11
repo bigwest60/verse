@@ -24,9 +24,9 @@ try {
 			try {
 				// Extract pathname from the full URL
 				const urlObject = new URL(url);
-				const relativePath = urlObject.pathname;
-				htmlFileName =
-					relativePath === "/" ? "index.html" : relativePath.substring(1);
+				// Site is served under the /verse/ sub-path on GitHub Pages
+				const relativePath = urlObject.pathname.replace(/^\/verse\//, "");
+				htmlFileName = relativePath === "" ? "index.html" : relativePath;
 			} catch (_e) {
 				console.warn(`Could not parse URL: ${url}. Skipping this entry.`);
 				return match; // Return the original block if URL parsing fails
