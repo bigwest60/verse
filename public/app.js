@@ -901,6 +901,8 @@ function init() {
 
 		switch (event.key) {
 			case " ":
+				// Space on a focused button or link activates it natively.
+				if (event.target.closest?.("button, a")) break;
 				event.preventDefault();
 				if (!isLoading) {
 					newVerseBtn.click();
