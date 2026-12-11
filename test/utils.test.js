@@ -55,8 +55,12 @@ function validateVerse(verse) {
   return Boolean(
     verse &&
     typeof verse === "object" &&
-    typeof verse.text === "string" &&
-    verse.text.length > 0 &&
+    typeof verse.id === "string" &&
+    verse.id.length > 0 &&
+    verse.text &&
+    typeof verse.text === "object" &&
+    typeof verse.text.web === "string" &&
+    verse.text.web.length > 0 &&
     typeof verse.reference === "string" &&
     verse.reference.length > 0 &&
     typeof verse.theme === "string" &&
@@ -68,19 +72,32 @@ describe("validateVerse", () => {
   it("returns true for valid verse", () => {
     expect(
       validateVerse({
-        text: "For God so loved the world...",
+        id: "john-3-16",
+        text: { web: "For God so loved the world...", niv: "For God so loved the world..." },
         reference: "John 3:16",
         theme: "love",
       }),
     ).toBe(true);
   });
 
+  it("returns false for legacy string text", () => {
+    expect(
+      validateVerse({ id: "john-3-16", text: "For God so loved...", reference: "John 3:16", theme: "love" }),
+    ).toBe(false);
+  });
+
+  it("returns false for missing WEB text", () => {
+    expect(
+      validateVerse({ id: "john-3-16", text: { niv: "For God so loved..." }, reference: "John 3:16", theme: "love" }),
+    ).toBe(false);
+  });
+
   it("returns false for missing text", () => {
-    expect(validateVerse({ reference: "John 3:16", theme: "love" })).toBe(false);
+    expect(validateVerse({ id: "john-3-16", reference: "John 3:16", theme: "love" })).toBe(false);
   });
 
   it("returns false for empty string text", () => {
-    expect(validateVerse({ text: "", reference: "John 3:16", theme: "love" })).toBe(false);
+    expect(validateVerse({ id: "john-3-16", text: { web: "" }, reference: "John 3:16", theme: "love" })).toBe(false);
   });
 
   it("returns false for null", () => {
@@ -88,7 +105,7 @@ describe("validateVerse", () => {
   });
 
   it("returns false for missing theme", () => {
-    expect(validateVerse({ text: "Hello", reference: "Gen 1:1" })).toBe(false);
+    expect(validateVerse({ id: "genesis-1-1", text: { web: "Hello" }, reference: "Genesis 1:1" })).toBe(false);
   });
 });
 
