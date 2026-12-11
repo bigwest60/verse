@@ -1,4 +1,5 @@
 import { createVerseImage } from "./share-image.js";
+
 // Configuration
 const config = {
 	fadeDelay: 300,
@@ -365,7 +366,10 @@ async function saveVerseImage() {
 			dark: document.documentElement.getAttribute("data-theme") === "dark",
 			translationAbbr: typeof t === "string" ? undefined : "WEB",
 		});
-		const name = `${currentVerse.reference.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`;
+		const name = `${currentVerse.reference
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-|-$/g, "")}.png`;
 		const file = new File([blob], name, { type: "image/png" });
 		if (navigator.canShare?.({ files: [file] })) {
 			try {
@@ -449,7 +453,9 @@ function init() {
 	newVerseBtn.addEventListener("click", fetchVerse);
 	shareBtn.addEventListener("click", shareVerse);
 	themeToggle.addEventListener("click", toggleTheme);
-	document.getElementById("saveImageBtn")?.addEventListener("click", saveVerseImage);
+	document
+		.getElementById("saveImageBtn")
+		?.addEventListener("click", saveVerseImage);
 
 	// Add keyboard shortcuts
 	document.addEventListener("keydown", (event) => {
