@@ -15,7 +15,7 @@ Bible verse website (bigwest60.github.io/verse) static site (GitHub Pages) with 
 - **Serve static:** `npm run serve:static` — serves `dist/` via `npx serve`
 - **Dead code analysis:** `npm run knip`
 - **Setup images:** `npm run setup` — downloads and optimizes images
-- **Clean:** `npm run clean` — removes `public/verses.json` and `public/images`
+- **Clean:** `npm run clean` — removes generated output only (`dist/`, `public/images`, hashed JS/CSS, manifests); `public/verses.json` is tracked source data and is kept
 
 ## Architecture
 

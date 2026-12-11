@@ -24,7 +24,7 @@ verse/
 │   ├── help.html            # Keyboard shortcuts help page
 │   ├── app.js               # Frontend logic (bundled by esbuild)
 │   ├── styles.css           # Base CSS (processed by PostCSS)
-│   ├── verses.json          # Verse data (generated)
+│   ├── verses.json          # Verse data (hand-maintained, tracked in git)
 │   └── images/              # Source background images
 ├── scripts/                 # Build and utility scripts
 │   ├── generate-static.js   # Static site generator
@@ -72,7 +72,7 @@ verse/
 | `npm run serve:static` | Serve an existing `dist/` with `serve` (port 3000) |
 | `npm run og-image` | Regenerate `public/og-image.png` (social preview) |
 | `npm run setup` | Download and optimize background images |
-| `npm run clean` | Remove generated `verses.json` and `images/` |
+| `npm run clean` | Remove generated output (`dist/`, `public/images/`, hashed JS/CSS, build manifests); keeps `verses.json` |
 | `npm run knip` | Dead code analysis |
 
 ## Technology Stack

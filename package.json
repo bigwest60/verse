@@ -10,7 +10,7 @@
 	},
 	"scripts": {
 		"start": "npm run build:static && serve dist -l 3000",
-		"clean": "rm -f public/verses.json && rm -rf public/images",
+		"clean": "rm -rf dist public/images esbuild-meta.json scripts/.css-manifest.txt && rm -f public/app-*.js public/styles-*.min.css public/styles.min.css",
 		"build": "npm run build:js && npm run build:css && npm run optimize:images && npm run build:sitemap",
 		"build:js": "rm -f public/app-*.js && esbuild public/app.js --bundle --minify --format=esm --entry-names=\"[name]-[hash]\" --outdir=public --metafile=esbuild-meta.json",
 		"build:css": "postcss public/styles.css | node scripts/hash-css.js",
