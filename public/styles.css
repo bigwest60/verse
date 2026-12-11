@@ -390,6 +390,112 @@ body:has(dialog[open]) {
 	opacity: 0.8;
 }
 
+.verse-body {
+	width: 100%;
+}
+
+.verse-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--spacing-sm);
+}
+
+/* Heart toggle: outline when off, filled when saved */
+.favorite-button {
+	width: 44px;
+	height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1.5px solid var(--border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		transform 0.15s ease;
+}
+
+.favorite-button svg {
+	width: 22px;
+	height: 22px;
+	fill: none;
+	transition: fill 0.2s ease;
+}
+
+.favorite-button:hover {
+	background: color-mix(in srgb, var(--text-color) 7%, transparent);
+}
+
+.favorite-button:active {
+	transform: scale(0.94);
+}
+
+.favorite-button[aria-pressed="true"] {
+	color: #d53f5c;
+	border-color: color-mix(in srgb, #d53f5c 45%, transparent);
+}
+
+.favorite-button[aria-pressed="true"] svg {
+	fill: currentColor;
+}
+
+[data-theme="dark"] .favorite-button[aria-pressed="true"] {
+	color: #f2728b;
+}
+
+.panel-list-bordered {
+	border-top: 1px solid var(--border-color);
+}
+
+.panel-list[hidden],
+.panel-empty[hidden] {
+	display: none;
+}
+
+.panel-remove {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	opacity: 0.7;
+	cursor: pointer;
+}
+
+.panel-remove:hover {
+	opacity: 1;
+	background: color-mix(in srgb, var(--toast-error) 15%, transparent);
+}
+
+.panel-remove svg {
+	width: 20px;
+	height: 20px;
+}
+
+.panel-empty {
+	margin: 0;
+	padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+	border-top: 1px solid var(--border-color);
+	line-height: 1.5;
+	opacity: 0.85;
+}
+
+.panel-empty kbd {
+	font-family: monospace;
+	padding: 1px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-sm);
+}
+
 /* "Verse of the day · Dec 11", or a way back to it */
 .verse-day {
 	min-height: 32px;
@@ -666,6 +772,7 @@ header {
 /* Icon button base styles */
 header #themeToggle,
 header .share-button,
+header .favorites-button,
 header .help-button {
 	background: none;
 	border: none;
@@ -689,6 +796,7 @@ header .help-button {
 /* SVG styles for light mode (default) */
 header #themeToggle svg,
 header .share-button svg,
+header .favorites-button svg,
 header .help-button svg {
 	width: 24px;
 	height: 24px;
@@ -704,6 +812,7 @@ header #themeToggle svg line,
 header .share-button svg path,
 header .share-button svg circle,
 header .share-button svg line,
+header .favorites-button svg path,
 header .help-button svg path,
 header .help-button svg circle,
 header .help-button svg line {
@@ -733,6 +842,7 @@ header .help-button svg line {
 /* Remove any transitions that might interfere */
 header #themeToggle svg *,
 header .share-button svg *,
+header .favorites-button svg *,
 header .help-button svg * {
 	transition: none;
 }
@@ -740,6 +850,7 @@ header .help-button svg * {
 /* Hover effects */
 header #themeToggle:hover,
 header .share-button:hover,
+header .favorites-button:hover,
 header .help-button:hover {
 	opacity: 0.8;
 }
@@ -770,14 +881,15 @@ header .help-button:hover {
 @media (max-width: 640px) {
 	header {
 		padding: 0.75rem;
-		gap: 0.25rem;
+		gap: 2px;
 	}
 
 	header #themeToggle,
 	header .share-button,
+	header .favorites-button,
 	header .help-button {
-		width: 40px;
-		height: 40px;
+		width: 38px;
+		height: 38px;
 	}
 
 	.wordmark {

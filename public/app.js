@@ -2,11 +2,15 @@ import { createVerseImage } from "./share-image.js";
 import {
 	buildVerseUrl,
 	formatReference,
+	listFavoriteVerses,
 	listThemes,
 	normalizeTranslation,
+	parseFavorites,
 	parseVerseParams,
 	pickVerseText,
 	randomOtherIndex,
+	removeFavorite,
+	toggleFavorite,
 	verseOfTheDayIndex,
 	versesInTheme,
 } from "./verse-logic.js";
@@ -50,6 +54,10 @@ let dayLabel;
 let todayBtn;
 let themeBtn;
 let themeDialog;
+let favoriteBtn;
+let favoritesDialog;
+// Saved verse ids, newest first; stored as a JSON array under "favorites".
+let favorites = [];
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -401,6 +409,7 @@ function showVerse(index, { history = "push" } = {}) {
 	updateDayLabel();
 	document.title = `${verse.reference} · Daily Verse`;
 	themeBtn?.setAttribute("aria-label", `Browse verses about ${verse.theme}`);
+	updateFavoriteButton();
 
 	if (history !== "none") {
 		const url = pageUrlFor(index);
@@ -613,6 +622,90 @@ function openThemePanel() {
 	openPanel(themeDialog, themeDialog.querySelector('[aria-current="true"]'));
 }
 
+// Favorites
+
+function loadFavorites() {
+	favorites = parseFavorites(
+		readStorage("favorites"),
+		versesCache?.verses.map((v) => v.id),
+	);
+}
+
+function saveFavorites() {
+	writeStorage("favorites", JSON.stringify(favorites));
+}
+
+function updateFavoriteButton() {
+	if (!favoriteBtn || !currentVerse) return;
+	const saved = favorites.includes(currentVerse.id);
+	favoriteBtn.setAttribute("aria-pressed", String(saved));
+	favoriteBtn.setAttribute(
+		"aria-label",
+		saved ? "Remove from favorites" : "Save to favorites",
+	);
+}
+
+function toggleCurrentFavorite() {
+	if (!currentVerse) return;
+	const result = toggleFavorite(favorites, currentVerse.id);
+	favorites = result.favorites;
+	saveFavorites();
+	updateFavoriteButton();
+	showToast(
+		result.added
+			? `${currentVerse.reference} saved to favorites`
+			: `${currentVerse.reference} removed from favorites`,
+		result.added ? "success" : "",
+	);
+}
+
+function renderFavoritesPanel() {
+	const list = document.getElementById("favoritesList");
+	const empty = document.getElementById("favoritesEmpty");
+	const verses = listFavoriteVerses(favorites, versesCache.verses);
+	list.textContent = "";
+	empty.hidden = verses.length > 0;
+	list.hidden = verses.length === 0;
+	for (const verse of verses) {
+		const li = verseListItem(verse, (i) => chooseFromPanel(favoritesDialog, i));
+		const remove = document.createElement("button");
+		remove.type = "button";
+		remove.className = "panel-remove";
+		remove.setAttribute(
+			"aria-label",
+			`Remove ${verse.reference} from favorites`,
+		);
+		remove.innerHTML =
+			'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+		remove.addEventListener("click", () => removeFromFavoritesPanel(verse));
+		li.append(remove);
+		list.append(li);
+	}
+}
+
+function removeFromFavoritesPanel(verse) {
+	const list = document.getElementById("favoritesList");
+	const position = favorites.indexOf(verse.id);
+	favorites = removeFavorite(favorites, verse.id);
+	saveFavorites();
+	updateFavoriteButton();
+	renderFavoritesPanel();
+	showToast(`${verse.reference} removed from favorites`);
+	// Keep keyboard focus in the list: the row that took its place, else the
+	// one above, else the close button.
+	const removeButtons = list.querySelectorAll(".panel-remove");
+	const next =
+		removeButtons[Math.min(position, removeButtons.length - 1)] ||
+		favoritesDialog.querySelector(".panel-close");
+	next?.focus();
+}
+
+function openFavoritesPanel() {
+	if (!favoritesDialog || !versesCache) return;
+	renderFavoritesPanel();
+	openPanel(favoritesDialog);
+}
+
 // Functions
 function toggleTheme() {
 	const currentTheme = document.documentElement.getAttribute("data-theme");
@@ -743,6 +836,8 @@ function init() {
 	todayBtn = document.getElementById("todayBtn");
 	themeBtn = document.getElementById("themeBtn");
 	themeDialog = document.getElementById("themeDialog");
+	favoriteBtn = document.getElementById("favoriteBtn");
+	favoritesDialog = document.getElementById("favoritesDialog");
 
 	// Verify all required elements exist
 	if (
@@ -765,6 +860,18 @@ function init() {
 	todayBtn?.addEventListener("click", showToday);
 	themeBtn?.addEventListener("click", openThemePanel);
 	setupPanel(themeDialog);
+	favoriteBtn?.addEventListener("click", toggleCurrentFavorite);
+	document
+		.getElementById("favoritesBtn")
+		?.addEventListener("click", openFavoritesPanel);
+	setupPanel(favoritesDialog);
+	// Keep favorites in step with other open tabs.
+	window.addEventListener("storage", (event) => {
+		if (event.key !== "favorites" || !versesCache) return;
+		loadFavorites();
+		updateFavoriteButton();
+		if (favoritesDialog?.open) renderFavoritesPanel();
+	});
 	window.addEventListener("popstate", () => {
 		if (versesCache) showVerseFromLocation({ history: "none" });
 	});
@@ -810,6 +917,11 @@ function init() {
 				event.preventDefault();
 				document.getElementById("saveImageBtn")?.click();
 				break;
+			case "f":
+			case "F":
+				event.preventDefault();
+				toggleCurrentFavorite();
+				break;
 			case "?":
 			case "h":
 			case "H":
@@ -854,6 +966,7 @@ async function start() {
 		currentTranslation = linkTranslation;
 	}
 	setupTranslationPicker();
+	loadFavorites();
 	showVerseFromLocation({ history: "replace" });
 }
 
