@@ -266,7 +266,9 @@ async function fetchVerse() {
 		const versesArray = data.verses; // Get the actual array
 
 		// Get random verse from the verses array
-		const verse = versesArray[Math.floor(Math.random() * versesArray.length)];
+		const entry = versesArray[Math.floor(Math.random() * versesArray.length)];
+		// Compatibility shim: text is keyed by translation; show WEB until the picker lands.
+		const verse = { ...entry, text: entry.text?.web ?? entry.text };
 
 		// Update current verse for sharing
 		currentVerse = verse;
