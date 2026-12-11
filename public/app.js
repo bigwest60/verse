@@ -1,3 +1,4 @@
+import { createVerseImage } from "./share-image.js";
 // Configuration
 const config = {
 	fadeDelay: 300,
@@ -353,6 +354,41 @@ async function shareVerse() {
 	}
 }
 
+async function saveVerseImage() {
+	if (!currentVerse) return;
+	try {
+		const t = currentVerse.text;
+		const blob = await createVerseImage({
+			text: typeof t === "string" ? t : t?.web,
+			reference: currentVerse.reference,
+			theme: currentVerse.theme,
+			dark: document.documentElement.getAttribute("data-theme") === "dark",
+			translationAbbr: typeof t === "string" ? undefined : "WEB",
+		});
+		const name = `${currentVerse.reference.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`;
+		const file = new File([blob], name, { type: "image/png" });
+		if (navigator.canShare?.({ files: [file] })) {
+			try {
+				await navigator.share({ files: [file], title: "Daily Verse" });
+			} catch (error) {
+				if (error.name !== "AbortError") throw error;
+			}
+			return;
+		}
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = name;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		showToast("Image saved!", "success");
+	} catch {
+		showToast("Could not create image.", "error");
+	}
+}
+
 async function fallbackShare(text) {
 	// Try modern Clipboard API first
 	if (navigator.clipboard?.writeText) {
@@ -413,6 +449,7 @@ function init() {
 	newVerseBtn.addEventListener("click", fetchVerse);
 	shareBtn.addEventListener("click", shareVerse);
 	themeToggle.addEventListener("click", toggleTheme);
+	document.getElementById("saveImageBtn")?.addEventListener("click", saveVerseImage);
 
 	// Add keyboard shortcuts
 	document.addEventListener("keydown", (event) => {
@@ -440,6 +477,11 @@ function init() {
 			case "S":
 				event.preventDefault();
 				shareBtn.click();
+				break;
+			case "i":
+			case "I":
+				event.preventDefault();
+				document.getElementById("saveImageBtn")?.click();
 				break;
 			case "?":
 			case "h":
