@@ -2,11 +2,13 @@ import { createVerseImage } from "./share-image.js";
 import {
 	buildVerseUrl,
 	formatReference,
+	listThemes,
 	normalizeTranslation,
 	parseVerseParams,
 	pickVerseText,
 	randomOtherIndex,
 	verseOfTheDayIndex,
+	versesInTheme,
 } from "./verse-logic.js";
 
 // Configuration
@@ -46,6 +48,8 @@ let translationAbbr;
 let translationNotice;
 let dayLabel;
 let todayBtn;
+let themeBtn;
+let themeDialog;
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -396,6 +400,7 @@ function showVerse(index, { history = "push" } = {}) {
 	renderVerse({ animate: true });
 	updateDayLabel();
 	document.title = `${verse.reference} · Daily Verse`;
+	themeBtn?.setAttribute("aria-label", `Browse verses about ${verse.theme}`);
 
 	if (history !== "none") {
 		const url = pageUrlFor(index);
@@ -513,6 +518,99 @@ async function fetchVerse() {
 			}
 		}, config.fadeDelay);
 	}
+}
+
+// Panels (<dialog> with showModal: focus trap, Esc and focus return are native)
+
+/**
+ * Open a panel dialog and move focus into it.
+ * @param {HTMLDialogElement} dialog
+ * @param {HTMLElement | null} [focusTarget]
+ */
+function openPanel(dialog, focusTarget) {
+	if (!dialog.open) dialog.showModal();
+	(focusTarget || dialog.querySelector(".panel-close"))?.focus();
+}
+
+function setupPanel(dialog) {
+	if (!dialog) return;
+	dialog.querySelector(".panel-close")?.addEventListener("click", () => {
+		dialog.close();
+	});
+	// A click on the backdrop lands on the <dialog> itself: close.
+	dialog.addEventListener("click", (event) => {
+		if (event.target === dialog) dialog.close();
+	});
+}
+
+function isPanelOpen() {
+	return Boolean(document.querySelector("dialog[open]"));
+}
+
+/**
+ * Build one row of a verse list: a button showing the reference and a
+ * one-line preview in the current translation.
+ * @param {object} verse
+ * @param {(index: number) => void} onChoose
+ * @returns {HTMLLIElement}
+ */
+function verseListItem(verse, onChoose) {
+	const index = versesCache.verses.indexOf(verse);
+	const shown = displayedVerse(verse);
+	const li = document.createElement("li");
+	li.className = "panel-row";
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "panel-item";
+	if (index === currentIndex) button.setAttribute("aria-current", "true");
+	const ref = document.createElement("span");
+	ref.className = "panel-ref";
+	ref.textContent = shown.reference;
+	const preview = document.createElement("span");
+	preview.className = "panel-preview";
+	preview.textContent = shown.text;
+	button.append(ref, preview);
+	button.addEventListener("click", () => onChoose(index));
+	li.append(button);
+	return li;
+}
+
+/** Choose a verse from a panel: show it (new history entry) and close. */
+function chooseFromPanel(dialog, index) {
+	dialog.close();
+	if (index !== currentIndex) showVerse(index);
+}
+
+function renderThemePanel(theme) {
+	const select = document.getElementById("themeDialogSelect");
+	const list = document.getElementById("themeDialogList");
+	const count = document.getElementById("themeDialogCount");
+	const title = document.getElementById("themeDialogTitle");
+	const verses = versesInTheme(versesCache.verses, theme);
+	if (select) select.value = theme;
+	if (title) title.textContent = `Verses about ${theme}`;
+	if (count) count.textContent = `${verses.length} verses`;
+	list.textContent = "";
+	for (const verse of verses) {
+		list.append(verseListItem(verse, (i) => chooseFromPanel(themeDialog, i)));
+	}
+	list.scrollTop = 0;
+}
+
+function openThemePanel() {
+	if (!themeDialog || !versesCache || !currentVerse) return;
+	const select = document.getElementById("themeDialogSelect");
+	if (select && select.options.length === 0) {
+		for (const theme of listThemes(versesCache.verses).sort()) {
+			const option = document.createElement("option");
+			option.value = theme;
+			option.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+			select.append(option);
+		}
+		select.addEventListener("change", () => renderThemePanel(select.value));
+	}
+	renderThemePanel(currentVerse.theme);
+	openPanel(themeDialog, themeDialog.querySelector('[aria-current="true"]'));
 }
 
 // Functions
@@ -643,6 +741,8 @@ function init() {
 	translationNotice = document.getElementById("translationNotice");
 	dayLabel = document.getElementById("dayLabel");
 	todayBtn = document.getElementById("todayBtn");
+	themeBtn = document.getElementById("themeBtn");
+	themeDialog = document.getElementById("themeDialog");
 
 	// Verify all required elements exist
 	if (
@@ -663,6 +763,8 @@ function init() {
 		setTranslation(translationSelect.value);
 	});
 	todayBtn?.addEventListener("click", showToday);
+	themeBtn?.addEventListener("click", openThemePanel);
+	setupPanel(themeDialog);
 	window.addEventListener("popstate", () => {
 		if (versesCache) showVerseFromLocation({ history: "none" });
 	});
@@ -680,8 +782,9 @@ function init() {
 		) {
 			return;
 		}
-		// Leave browser shortcuts (Cmd/Ctrl+F, Cmd+S, ...) alone.
-		if (event.metaKey || event.ctrlKey || event.altKey) {
+		// Leave browser shortcuts (Cmd/Ctrl+F, Cmd+S, ...) alone, and let an
+		// open panel handle its own keys (Esc closes it natively).
+		if (event.metaKey || event.ctrlKey || event.altKey || isPanelOpen()) {
 			return;
 		}
 

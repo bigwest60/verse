@@ -207,6 +207,189 @@ main {
 	text-shadow: var(--text-shadow);
 }
 
+/* The theme label is a button that opens the theme panel */
+button.verse-theme {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-height: 36px;
+	padding: 6px 14px;
+	border: 1.5px solid transparent;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+	transition:
+		border-color 0.2s ease,
+		background-color 0.2s ease;
+}
+
+button.verse-theme:hover {
+	border-color: var(--border-color);
+	background: color-mix(in srgb, var(--text-color) 6%, transparent);
+}
+
+/* Panels: theme browser and favorites */
+.panel {
+	width: min(560px, calc(100vw - 2rem));
+	max-height: min(640px, calc(100dvh - 2rem));
+	padding: 0;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg);
+	background: var(--card-background);
+	color: var(--text-color);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+	font-family: var(--font-body);
+	overflow: hidden;
+}
+
+[data-theme="dark"] .panel {
+	background: #1f2533;
+}
+
+.panel::backdrop {
+	background: rgba(15, 18, 25, 0.45);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+}
+
+body:has(dialog[open]) {
+	overflow: hidden;
+}
+
+.panel-inner {
+	display: flex;
+	flex-direction: column;
+	max-height: min(640px, calc(100dvh - 2rem));
+}
+
+.panel-header {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	padding: var(--spacing-md) var(--spacing-md) var(--spacing-sm)
+		var(--spacing-lg);
+}
+
+.panel-title {
+	flex: 1;
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.panel-close {
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	cursor: pointer;
+}
+
+.panel-close:hover {
+	background: color-mix(in srgb, var(--text-color) 10%, transparent);
+}
+
+.panel-close svg {
+	width: 20px;
+	height: 20px;
+}
+
+.panel-toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	padding: 0 var(--spacing-lg) var(--spacing-md);
+	font-size: 0.875rem;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.panel-select {
+	min-height: 36px;
+	padding: 0 0.5rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-size: 1rem;
+}
+
+.panel-select option {
+	background: var(--background-color);
+	color: var(--text-color);
+}
+
+.panel-count {
+	margin-left: auto;
+	opacity: 0.7;
+}
+
+.panel-list {
+	list-style: none;
+	margin: 0;
+	padding: var(--spacing-sm);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.panel-row {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-xs);
+}
+
+.panel-item {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 0.625rem var(--spacing-md);
+	border: none;
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.panel-item:hover {
+	background: color-mix(in srgb, var(--text-color) 7%, transparent);
+}
+
+.panel-item[aria-current="true"] {
+	background: color-mix(in srgb, var(--text-color) 11%, transparent);
+}
+
+.panel-ref {
+	font-weight: 600;
+	font-size: 0.9375rem;
+}
+
+.panel-item[aria-current="true"] .panel-ref::after {
+	content: " · showing";
+	font-weight: 400;
+	opacity: 0.7;
+}
+
+.panel-preview {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: var(--font-verse);
+	font-size: 0.9375rem;
+	opacity: 0.8;
+}
+
 /* "Verse of the day · Dec 11", or a way back to it */
 .verse-day {
 	min-height: 32px;

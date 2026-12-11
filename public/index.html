@@ -105,7 +105,7 @@
             Today's verse
           </button>
         </p>
-        <p class="verse-theme">LOADING...</p>
+        <button type="button" class="verse-theme" id="themeBtn" aria-haspopup="dialog">LOADING...</button>
         <p class="verse-text" id="verse-text">Loading verse...</p>
         <p class="verse-reference" id="verse-reference"></p>
         <button class="button" type="button" id="newVerseBtn">
@@ -116,6 +116,23 @@
     </main>
     <p class="translation-notice" id="translationNotice" hidden></p>
   </div>
+
+  <dialog class="panel" id="themeDialog" aria-labelledby="themeDialogTitle">
+    <div class="panel-inner">
+      <div class="panel-header">
+        <h2 class="panel-title" id="themeDialogTitle">Browse by theme</h2>
+        <button type="button" class="panel-close" aria-label="Close">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="panel-toolbar">
+        <label for="themeDialogSelect">Theme</label>
+        <select id="themeDialogSelect" class="panel-select"></select>
+        <span class="panel-count" id="themeDialogCount"></span>
+      </div>
+      <ul class="panel-list" id="themeDialogList"></ul>
+    </div>
+  </dialog>
   
   <!-- JS_FILENAME --><script src="app.js"></script>
   
