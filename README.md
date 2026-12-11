@@ -31,8 +31,7 @@ verse/
 │   ├── hash-css.js          # CSS content hashing
 │   ├── optimize-images.js   # Responsive image generation (sharp)
 │   └── update-sitemap.cjs   # Sitemap lastmod updater
-├── src/                     # Server source code
-│   ├── index.js             # Express 5 server
+├── src/                     # Source code
 │   └── download-images.js   # Background image downloader
 ├── esbuild-meta.json        # esbuild metadata (generated)
 ├── package.json
@@ -50,26 +49,19 @@ verse/
 
     The `prepare` script runs automatically after install, downloading and optimizing background images.
 
-2. **Build assets:**
-
-    ```bash
-    npm run build
-    ```
-
-3. **Start the server:**
+2. **Build and preview locally:**
 
     ```bash
     npm start
     ```
 
-4. Visit `http://localhost:3000` in your browser.
+    This builds the static site into `dist/` and serves it with `serve`. Visit `http://localhost:3000` in your browser.
 
 ## Scripts
 
 | Script | Description |
 |---|---|
-| `npm start` | Start Express server (port 3000) |
-| `npm run start:prod` | Start server in production mode |
+| `npm start` | Build the static site and serve `dist/` at http://localhost:3000 |
 | `npm run build` | Build JS + CSS + optimize images + update sitemap |
 | `npm run build:js` | Bundle and minify `app.js` with esbuild (content-hashed output) |
 | `npm run build:css` | Process CSS with PostCSS (autoprefixer + cssnano + content hashing) |
@@ -77,25 +69,18 @@ verse/
 | `npm run build:sitemap` | Update `<lastmod>` dates in `sitemap.xml` |
 | `npm run build:static` | Full build + generate static site in `dist/` |
 | `npm run static` | Generate static site from current build |
-| `npm run serve:static` | Serve `dist/` with `serve` |
+| `npm run serve:static` | Serve an existing `dist/` with `serve` (port 3000) |
+| `npm run og-image` | Regenerate `public/og-image.png` (social preview) |
 | `npm run setup` | Download and optimize background images |
 | `npm run clean` | Remove generated `verses.json` and `images/` |
 | `npm run knip` | Dead code analysis |
 
 ## Technology Stack
 
-- **Backend:** Node.js ≥18 with Express 5, Helmet
+- **Hosting:** Static files on GitHub Pages (no server); Node.js ≥18 for tooling
 - **Frontend:** Vanilla HTML, CSS, JavaScript (no framework)
 - **Build:** esbuild (JS bundling + content hashing), PostCSS (autoprefixer + cssnano), sharp (responsive images)
 - **Deployment:** Static site generation to `dist/`
-
-## Environment Variables
-
-| Variable | Description | Default |
-|---|---|---|
-| `PORT` | Server port | `3000` |
-| `NODE_ENV` | `development` or `production` | `development` |
-| `DEBUG` | Enable verbose logging | Auto-enabled in dev |
 
 ## Contributing
 
