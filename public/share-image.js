@@ -158,7 +158,8 @@ export async function createVerseImage({
 	ctx.shadowColor = "rgba(0,0,0,0.25)";
 	ctx.shadowBlur = 40;
 	ctx.shadowOffsetY = 12;
-	ctx.fillStyle = dark ? "rgba(20,20,24,0.78)" : "rgba(255,255,255,0.82)";
+	// Opaque so the theme word baked into the background never shows through.
+	ctx.fillStyle = dark ? "#18181c" : "#faf8f4";
 	roundRect(ctx, cardX, cardY, cardW, cardH, 36);
 	ctx.fill();
 	ctx.restore();
