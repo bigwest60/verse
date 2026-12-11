@@ -2,12 +2,11 @@
 
 ## Project Overview
 
-Bible verse website (dailyverse.online) using Express 5 server with ESM modules, esbuild bundling, and PostCSS. Static site generation to `dist/` for deployment.
+Bible verse website (bigwest60.github.io/verse) static site (GitHub Pages) with ESM modules, esbuild bundling, and PostCSS. Static site generation to `dist/` for deployment.
 
 ## Build & Run Commands
 
-- **Dev server:** `npm start` (runs `node src/index.js`, port 3000)
-- **Production server:** `npm run start:prod` (sets `NODE_ENV=production`)
+- **Dev preview:** `npm start` — builds the static site and serves `dist/` on port 3000
 - **Full build:** `npm run build` — runs JS, CSS, image optimization, and sitemap in sequence
 - **Build JS:** `npm run build:js` — esbuild bundles `public/app.js` → `public/app-[hash].js`
 - **Build CSS:** `npm run build:css` — PostCSS processes `public/styles.css` → `public/styles-[hash].min.css`
@@ -16,15 +15,13 @@ Bible verse website (dailyverse.online) using Express 5 server with ESM modules,
 - **Serve static:** `npm run serve:static` — serves `dist/` via `npx serve`
 - **Dead code analysis:** `npm run knip`
 - **Setup images:** `npm run setup` — downloads and optimizes images
-- **Clean:** `npm run clean` — removes `public/verses.json` and `public/images`
+- **Clean:** `npm run clean` — removes generated output only (`dist/`, `public/images`, hashed JS/CSS, manifests); `public/verses.json` is tracked source data and is kept
 
 ## Architecture
 
-### Dual-Mode Serving
+### Static Serving
 
-The server (`src/index.js`) operates in two modes:
-- **Development:** serves raw assets from `public/` (unhashed `app.js`, `styles.css`)
-- **Production:** reads hashed asset filenames from manifest files (`esbuild-meta.json` for JS, `scripts/.css-manifest.txt` for CSS) and injects them into HTML via `<!-- CSS_FILENAME -->` / `<!-- JS_FILENAME -->` placeholder replacement in `public/index.html`
+There is no application server. `scripts/generate-static.js` reads hashed asset filenames from manifest files (`esbuild-meta.json` for JS, `scripts/.css-manifest.txt` for CSS), injects them into HTML via `<!-- CSS_FILENAME -->` / `<!-- JS_FILENAME -->` placeholder replacement, and assembles `dist/` for GitHub Pages.
 
 ### Build Pipeline
 
@@ -57,7 +54,7 @@ Single-page client in `public/app.js` (no framework):
 ## Key Conventions
 
 - **ESM throughout:** `"type": "module"` in package.json. Use `import`/`export`. CommonJS files use `.cjs` extension (e.g., `update-sitemap.cjs`).
-- **Content-hashed production assets:** CSS filenames include an 8-char SHA-256 hash; JS filenames use esbuild's `[hash]` entry names. Both are tracked in manifest files for server-side injection.
+- **Content-hashed production assets:** CSS filenames include an 8-char SHA-256 hash; JS filenames use esbuild's `[hash]` entry names. Both are tracked in manifest files for injection at static-generation time.
 - **Image naming convention:** Source images in `public/images/` follow `bg-{theme}[-dark].jpg`. Optimized variants append size: `bg-{theme}-{480|768|1080|1920}.{webp|jpg}`.
 - **CSS theming:** Uses CSS custom properties on `:root` (light) and `[data-theme="dark"]` (dark). Color scheme is declared via `color-scheme: light dark`.
 - **Dead code analysis:** `npm run knip`

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dailyverse.online/sitemap.xml 
+Sitemap: https://bigwest60.github.io/verse/sitemap.xml

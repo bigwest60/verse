@@ -1,6 +1,6 @@
 # Verse — Bible Verse Website
 
-A simple, elegant website that displays random Bible verses with themed background images. Live at [dailyverse.online](https://dailyverse.online).
+A simple, elegant website that displays random Bible verses with themed background images. Live at [bigwest60.github.io/verse](https://bigwest60.github.io/verse/).
 
 ## Features
 
@@ -24,15 +24,14 @@ verse/
 │   ├── help.html            # Keyboard shortcuts help page
 │   ├── app.js               # Frontend logic (bundled by esbuild)
 │   ├── styles.css           # Base CSS (processed by PostCSS)
-│   ├── verses.json          # Verse data (generated)
+│   ├── verses.json          # Verse data (hand-maintained, tracked in git)
 │   └── images/              # Source background images
 ├── scripts/                 # Build and utility scripts
 │   ├── generate-static.js   # Static site generator
 │   ├── hash-css.js          # CSS content hashing
 │   ├── optimize-images.js   # Responsive image generation (sharp)
 │   └── update-sitemap.cjs   # Sitemap lastmod updater
-├── src/                     # Server source code
-│   ├── index.js             # Express 5 server
+├── src/                     # Source code
 │   └── download-images.js   # Background image downloader
 ├── esbuild-meta.json        # esbuild metadata (generated)
 ├── package.json
@@ -50,26 +49,19 @@ verse/
 
     The `prepare` script runs automatically after install, downloading and optimizing background images.
 
-2. **Build assets:**
-
-    ```bash
-    npm run build
-    ```
-
-3. **Start the server:**
+2. **Build and preview locally:**
 
     ```bash
     npm start
     ```
 
-4. Visit `http://localhost:3000` in your browser.
+    This builds the static site into `dist/` and serves it with `serve`. Visit `http://localhost:3000` in your browser.
 
 ## Scripts
 
 | Script | Description |
 |---|---|
-| `npm start` | Start Express server (port 3000) |
-| `npm run start:prod` | Start server in production mode |
+| `npm start` | Build the static site and serve `dist/` at http://localhost:3000 |
 | `npm run build` | Build JS + CSS + optimize images + update sitemap |
 | `npm run build:js` | Bundle and minify `app.js` with esbuild (content-hashed output) |
 | `npm run build:css` | Process CSS with PostCSS (autoprefixer + cssnano + content hashing) |
@@ -77,25 +69,18 @@ verse/
 | `npm run build:sitemap` | Update `<lastmod>` dates in `sitemap.xml` |
 | `npm run build:static` | Full build + generate static site in `dist/` |
 | `npm run static` | Generate static site from current build |
-| `npm run serve:static` | Serve `dist/` with `serve` |
+| `npm run serve:static` | Serve an existing `dist/` with `serve` (port 3000) |
+| `npm run og-image` | Regenerate `public/og-image.png` (social preview) |
 | `npm run setup` | Download and optimize background images |
-| `npm run clean` | Remove generated `verses.json` and `images/` |
+| `npm run clean` | Remove generated output (`dist/`, `public/images/`, hashed JS/CSS, build manifests); keeps `verses.json` |
 | `npm run knip` | Dead code analysis |
 
 ## Technology Stack
 
-- **Backend:** Node.js ≥18 with Express 5, Helmet
+- **Hosting:** Static files on GitHub Pages (no server); Node.js ≥18 for tooling
 - **Frontend:** Vanilla HTML, CSS, JavaScript (no framework)
 - **Build:** esbuild (JS bundling + content hashing), PostCSS (autoprefixer + cssnano), sharp (responsive images)
 - **Deployment:** Static site generation to `dist/`
-
-## Environment Variables
-
-| Variable | Description | Default |
-|---|---|---|
-| `PORT` | Server port | `3000` |
-| `NODE_ENV` | `development` or `production` | `development` |
-| `DEBUG` | Enable verbose logging | Auto-enabled in dev |
 
 ## Contributing
 
