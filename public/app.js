@@ -574,7 +574,11 @@ function verseListItem(verse, onChoose) {
 	if (index === currentIndex) button.setAttribute("aria-current", "true");
 	const ref = document.createElement("span");
 	ref.className = "panel-ref";
-	ref.textContent = shown.reference;
+	// Mark previews that fell back (e.g. no NIV text) with the abbr shown.
+	ref.textContent =
+		shown.translation === currentTranslation
+			? shown.reference
+			: `${shown.reference} · ${shown.abbr}`;
 	const preview = document.createElement("span");
 	preview.className = "panel-preview";
 	preview.textContent = shown.text;
