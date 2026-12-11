@@ -10,6 +10,7 @@ public/images/*
 # Build artifacts
 dist/
 public/app-*.js
+public/embed-*.js
 public/styles-*.min.css
 public/styles.min.css
 esbuild-meta.json

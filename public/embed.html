@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Daily Verse</title>
+<style>
+html,body{margin:0;padding:0;background:transparent}
+body{font-family:Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+#embed{--fg:#2d3748;--muted:#4a5568;--g1:#d6e6ff;--g2:#ecf2ff;--link:#2b4c8c;
+box-sizing:border-box;padding:clamp(14px,4.5vw,24px);border-radius:12px;color:var(--fg);
+display:flow-root;container-type:inline-size}
+#embed[data-scheme="dark"]{--fg:#f7fafc;--muted:#cbd5e0;--g1:#26334d;--g2:#262d33;--link:#a9c4f5}
+#embed[data-bg="1"]{background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid rgba(128,128,128,.25)}
+#embed[data-bg="0"]{background:transparent}
+.verse{margin:0;font-size:clamp(1rem,3.2vw + .55rem,1.35rem);line-height:1.55;overflow-wrap:anywhere}
+.ref{margin:.9em 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+font-size:.9rem;font-weight:600;color:var(--muted)}
+.notice{margin:.5em 0 0;font:.7rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted)}
+.foot{margin:.9em 0 0;font:.75rem -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:right}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="embed" data-scheme="light" data-bg="1">
+<p class="verse" id="text">Loading…</p>
+<p class="ref" id="ref"></p>
+<p class="notice" id="notice" hidden></p>
+<p class="foot"><a id="link" href="https://bigwest60.github.io/verse/" target="_blank" rel="noopener">Daily Verse</a></p>
+</div>
+<!-- JS_FILENAME --><script src="embed.js"></script>
+</body>
+</html>

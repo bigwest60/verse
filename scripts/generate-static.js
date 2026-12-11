@@ -22,6 +22,7 @@ const PUBLIC_DIR = path.join(__dirname, "../public");
 const DIST_DIR = path.join(__dirname, "../dist");
 const HTML_TEMPLATE_PATH = path.join(PUBLIC_DIR, "index.html");
 const HELP_HTML_TEMPLATE_PATH = path.join(PUBLIC_DIR, "help.html");
+const EMBED_HTML_TEMPLATE_PATH = path.join(PUBLIC_DIR, "embed.html");
 const ESBUILD_META_PATH = path.join(__dirname, "../esbuild-meta.json");
 const CSS_MANIFEST_PATH = path.join(__dirname, ".css-manifest.txt");
 
@@ -47,6 +48,7 @@ function generateStaticSite() {
 	console.log("Reading asset manifests...");
 	let jsFilename = "app.js"; // Default fallback
 	let cssFilename = "styles.css"; // Default fallback
+	let embedJsFilename = "embed.js"; // Default fallback
 
 	try {
 		if (fs.existsSync(ESBUILD_META_PATH)) {
@@ -62,6 +64,17 @@ function generateStaticSite() {
 				console.log(`  Found JS asset: ${jsFilename}`);
 			} else {
 				fail("Could not find JS entry point in esbuild-meta.json");
+			}
+			const embedKey = Object.keys(meta.outputs).find(
+				(key) => meta.outputs[key].entryPoint === "public/embed.js",
+			);
+			if (embedKey) {
+				embedJsFilename = path
+					.relative(PUBLIC_DIR, path.join(__dirname, "../", embedKey))
+					.replace(/\\/g, "/");
+				console.log(`  Found embed JS asset: ${embedJsFilename}`);
+			} else {
+				fail("Could not find embed entry point in esbuild-meta.json");
 			}
 		} else {
 			fail(`${ESBUILD_META_PATH} not found (run \`npm run build\` first)`);
@@ -116,12 +129,27 @@ function generateStaticSite() {
 		fail(`Could not process help.html: ${e.message}`);
 	}
 
+	// 3c. Process and inject into embed.html (the embeddable widget; not precached)
+	try {
+		const embedHtml = fs
+			.readFileSync(EMBED_HTML_TEMPLATE_PATH, "utf8")
+			.replace(
+				/<!-- JS_FILENAME --><script[^>]+><\/script>/,
+				`<script src="${embedJsFilename}"></script>`,
+			);
+		fs.writeFileSync(path.join(DIST_DIR, "embed.html"), embedHtml);
+		console.log(`  Generated dist/embed.html with injected JS asset.`);
+	} catch (e) {
+		fail(`Could not process embed.html: ${e.message}`);
+	}
+
 	// 4. Copy necessary static assets
 	console.log("Copying static assets...");
 	const assetsToCopy = [
 		// Hashed files (relative to PUBLIC_DIR)
 		jsFilename,
 		cssFilename,
+		embedJsFilename,
 		// Other essential files (help.html is now generated, not copied)
 		// 'help.html',
 		"manifest.json",
