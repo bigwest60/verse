@@ -1,3 +1,4 @@
+import { setupCompare } from "./compare.js";
 import {
 	dateKey,
 	emptyHistory,
@@ -94,6 +95,8 @@ let memorized = [];
 // Library panel (favorites, history, search) and memorize dialog controllers.
 let library = { open() {}, refresh() {} };
 let memorize = { open() {} };
+// Compare-translations panel (compare.js).
+let compare = { open() {}, show() {} };
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -536,6 +539,7 @@ function renderVerse({ animate }) {
 		verseReference.lang = shown.lang;
 		verseReference.textContent = shown.referenceLine;
 		updateChapterLink(shown);
+		compare.show();
 		verseText.classList.remove("fade-out");
 		verseReference.classList.remove("fade-out");
 	};
@@ -1094,6 +1098,18 @@ function init() {
 		isMemorized: (id) => memorized.includes(id),
 		setMemorized,
 	});
+	const compareDialog = document.getElementById("compareDialog");
+	setupPanel(compareDialog);
+	compare = setupCompare({
+		dialog: compareDialog,
+		button: document.getElementById("compareBtn"),
+		open: openPanel,
+		getVersesData: () => versesCache,
+		getVerse: () => currentVerse,
+		getTranslation: () => currentTranslation,
+		setTranslation,
+		toast: showToast,
+	});
 	readAloud = setupReadAloud({
 		button: document.getElementById("readAloudBtn"),
 		getSpeech: () => {
@@ -1183,6 +1199,11 @@ function init() {
 			case "M":
 				event.preventDefault();
 				memorize.open();
+				break;
+			case "c":
+			case "C":
+				event.preventDefault();
+				compare.open();
 				break;
 			case "/":
 				event.preventDefault();
