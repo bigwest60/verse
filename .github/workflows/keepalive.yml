@@ -1,0 +1,46 @@
+name: Keep scheduled workflows alive
+
+# GitHub disables scheduled workflows in a public repository after 60 days with
+# no repository activity, which would silently stop the daily deploy. When the
+# default branch has been quiet for 45 days, commit a timestamp to
+# .github/keepalive. See README, "Operations".
+on:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Commit now, however recent the last commit is
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keepalive
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Commit if the repository has been quiet
+        env:
+          FORCE: ${{ inputs.force }}
+          # 45 days plus one weekly interval stays under GitHub's 60.
+          QUIET_DAYS: 45
+        run: |
+          age=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "Last commit on $GITHUB_REF_NAME was $age day(s) ago."
+          if [ "$age" -lt "$QUIET_DAYS" ] && [ "$FORCE" != "true" ]; then
+            echo "Nothing to do."
+            exit 0
+          fi
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/keepalive
+          git commit -m "chore: keepalive for scheduled workflows"
+          git push
