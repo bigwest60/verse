@@ -302,7 +302,11 @@
                         <li>Five translations: pick WEB, KJV, BSB, ASV or NIV from the menu at the top; your choice is remembered</li>
                         <li>A link for every verse: the address bar (and anything you share) points to the verse you are reading, and Back/Forward move between verses</li>
                         <li>Browse by theme: tap the theme name above a verse to see every verse on that theme</li>
-                        <li>Favorites: tap the heart (or press <kbd>F</kbd>) to save a verse, and open the bookmark button at the top to see your saved verses</li>
+                        <li>Favorites: tap the heart (or press <kbd>F</kbd>) to save a verse, and open the bookmark button at the top (your Library) to see your saved verses</li>
+                        <li>History and streak: the Library's History tab lists the verses you have read, grouped by day; tap one to open it again. Read on two or more days in a row and a small streak count appears next to "Verse of the day". "Clear history" removes the list and the streak</li>
+                        <li>Search: the Library's Search tab (or press <kbd>/</kbd>) finds verses by words in the translation you are reading, or by reference, like "john 3", "1 cor 13" or "ps 23" (with the Spanish translation, also "salmos 23"). Capitals and accents don't matter</li>
+                        <li>Memorize: tap the book button under a verse (or press <kbd>M</kbd>) to practise it. Hide 25%, 50%, 75% or all of the words (tap a hidden word to peek), then type the verse from memory and check which words were off. Mark it as memorized and it is labelled in your lists</li>
+                        <li>Back up your Library: Export (in the Library's Favorites tab) saves your favorites, memorized verses and history as a file; Import adds a saved file's verses to what you already have</li>
                         <li>Read aloud: tap the speaker button (or press <kbd>R</kbd>) to hear the verse and its reference; tap again to stop. It uses your device's built-in voices, and is hidden if your browser can't speak</li>
                         <li>Read in context: "Read the chapter" under the reference opens the whole chapter on Bible Gateway, in the translation you are reading</li>
                         <li>Reading settings: the sliders button at the top sets the text size, line spacing and font of the verse; your choices are remembered</li>
@@ -334,12 +338,18 @@
                         
                         <kbd>R</kbd>
                         <div>Read the verse aloud, or stop reading</div>
+
+                        <kbd>M</kbd>
+                        <div>Memorize the current verse</div>
+
+                        <kbd>/</kbd>
+                        <div>Search verses (opens the Library's Search tab)</div>
                         
                         <span><kbd>?</kbd> or <kbd>H</kbd></span>
                         <div>Show this help page</div>
                         
                         <kbd>Esc</kbd>
-                        <div>Close the theme, favorites or settings panel; on this page, return to verses</div>
+                        <div>Close the theme, library, memorize or settings panel; on this page, return to verses</div>
                     </div>
                 </section>
 
@@ -412,6 +422,7 @@ addEventListener("message", function (e) {
                 <section class="help-section">
                     <h2>Privacy & Data</h2>
                     <p>This app operates entirely in your browser... Your translation choice and favorites are stored only on this device (in your browser's local storage).</p>
+                    <p>Your reading history, streak and memorized verses also stay on this device: they are never sent anywhere. Use "Clear history" in the Library to delete your history, and Export if you want a copy to move to another device.</p>
                 </section>
 
                 <section class="help-section">
