@@ -10,6 +10,7 @@
  *   kjv -> eng_kjv  (King James Version; ebible.org "eng-kjv2006")
  *   bsb -> BSB      (Berean Standard Bible)
  *   asv -> eng_asv  (American Standard Version 1901; ebible.org "eng-asv")
+ *   rvr -> spa_r09  (Reina-Valera 1909, public domain; ebible.org "spaRV1909")
  *
  * Raw chapter responses are cached in scripts/.verse-cache/ (gitignored), so a
  * re-run is offline once the cache is warm. Requests are sequential with a
@@ -40,13 +41,14 @@ const SOURCES = {
 	kjv: "eng_kjv",
 	bsb: "BSB",
 	asv: "eng_asv",
+	rvr: "spa_r09",
 };
 
 const TRANSLATIONS = {
-	web: { name: "World English Bible", abbr: "WEB", notice: null },
-	kjv: { name: "King James Version", abbr: "KJV", notice: null },
-	bsb: { name: "Berean Standard Bible", abbr: "BSB", notice: null },
-	asv: { name: "American Standard Version", abbr: "ASV", notice: null },
+	web: { name: "World English Bible", abbr: "WEB", notice: null, lang: "en" },
+	kjv: { name: "King James Version", abbr: "KJV", notice: null, lang: "en" },
+	bsb: { name: "Berean Standard Bible", abbr: "BSB", notice: null, lang: "en" },
+	asv: { name: "American Standard Version", abbr: "ASV", notice: null, lang: "en" },
 	niv: {
 		name: "New International Version",
 		abbr: "NIV",
@@ -54,7 +56,9 @@ const TRANSLATIONS = {
 		// https://www.biblegateway.com/versions/New-International-Version-NIV-Bible/#copy
 		notice:
 			"THE HOLY BIBLE, NEW INTERNATIONAL VERSION®, NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.",
+		lang: "en",
 	},
+	rvr: { name: "Reina-Valera 1909", abbr: "RVR1909", notice: null, lang: "es" },
 };
 
 /**
@@ -160,6 +164,27 @@ const BOOK_IDS = {
 	"3 John": "3JN", Jude: "JUD", Revelation: "REV",
 };
 
+// Spanish book names for `referenceEs`, from the spa_r09 book list
+// (https://bible.helloao.org/api/spa_r09/books.json). The API names Matthew and
+// Luke "San Mateo" / "San Lucas"; we use the plain "Mateo" / "Lucas" that readers
+// and the other Spanish Bibles use in references.
+const BOOK_NAMES_ES = {
+	GEN: "Génesis", EXO: "Éxodo", LEV: "Levítico", NUM: "Números", DEU: "Deuteronomio",
+	JOS: "Josué", JDG: "Jueces", RUT: "Rut", "1SA": "1 Samuel", "2SA": "2 Samuel",
+	"1KI": "1 Reyes", "2KI": "2 Reyes", "1CH": "1 Crónicas", "2CH": "2 Crónicas",
+	EZR: "Esdras", NEH: "Nehemías", EST: "Ester", JOB: "Job", PSA: "Salmos",
+	PRO: "Proverbios", ECC: "Eclesiastés", SNG: "Cantar de los Cantares", ISA: "Isaías",
+	JER: "Jeremías", LAM: "Lamentaciones", EZK: "Ezequiel", DAN: "Daniel", HOS: "Oseas",
+	JOL: "Joel", AMO: "Amós", OBA: "Abdías", JON: "Jonás", MIC: "Miqueas", NAM: "Nahum",
+	HAB: "Habacuc", ZEP: "Sofonías", HAG: "Hageo", ZEC: "Zacarías", MAL: "Malaquías",
+	MAT: "Mateo", MRK: "Marcos", LUK: "Lucas", JHN: "Juan", ACT: "Hechos", ROM: "Romanos",
+	"1CO": "1 Corintios", "2CO": "2 Corintios", GAL: "Gálatas", EPH: "Efesios",
+	PHP: "Filipenses", COL: "Colosenses", "1TH": "1 Tesalonicenses", "2TH": "2 Tesalonicenses",
+	"1TI": "1 Timoteo", "2TI": "2 Timoteo", TIT: "Tito", PHM: "Filemón", HEB: "Hebreos",
+	JAS: "Santiago", "1PE": "1 Pedro", "2PE": "2 Pedro", "1JN": "1 Juan", "2JN": "2 Juan",
+	"3JN": "3 Juan", JUD: "Judas", REV: "Apocalipsis",
+};
+
 const REF_RE = /^((?:[1-3] )?[A-Za-z ]+?) (\d+):(\d+)(?:-(\d+))?$/;
 
 export function parseReference(reference) {
@@ -177,6 +202,14 @@ export function parseReference(reference) {
 	};
 	if (range.end < range.start) throw new Error(`Backwards range: ${reference}`);
 	return range;
+}
+
+/** "1 Corinthians 13:4-7" -> "1 Corintios 13:4-7" */
+export function referenceEs(reference) {
+	const { bookId, chapter, start, end } = parseReference(reference);
+	const book = BOOK_NAMES_ES[bookId];
+	if (!book) throw new Error(`No Spanish book name for ${reference}`);
+	return `${book} ${chapter}:${start}${end > start ? `-${end}` : ""}`;
 }
 
 export function slugify(reference) {
@@ -257,6 +290,42 @@ export function cleanText(text) {
 		.trim();
 }
 
+// spa_r09 is plain strings: unlike the English sources it does not mark psalm
+// superscriptions as `descriptive`, and it prints the first word of every chapter
+// in capitals (and Psalm 119's Hebrew letter names, e.g. "NUN."). Strip the
+// superscriptions and letter names (the English texts omit them too) and put the
+// capitalised words back in sentence case.
+const SPANISH_SOURCE = "spa_r09";
+const CAPS_WORD = "(?<![\\p{L}])\\p{Lu}{2,}(?![\\p{L}])";
+const KEEP_CAPS = new Set(["JAH"]); // a name of God, printed in capitals throughout
+
+const HEBREW_LETTER_HEADING =
+	/^(?:ALEPH|BETH|GIMEL|DALETH|HE|VAU|ZAIN|HETH|TETH|JOD|CAPH|LAMED|MEM|NUN|SAMECH|AIN|PE|TSADDI|KOPH|RESH|SIN|TAU)\.?\s+/;
+
+function spanishVerseFixups(text, range, verseNumber, where) {
+	let out = text;
+	if (range.bookId === "PSA" && verseNumber === 1) {
+		// "Al Músico principal: Salmo de David. LOS cielos…" -> "LOS cielos…"
+		const caps = new RegExp(`[¡¿]?${CAPS_WORD}`, "u").exec(out);
+		if (caps) out = out.slice(caps.index);
+	}
+	if (range.bookId === "PSA" && range.chapter === 119) {
+		// section heading: "NUN. Lámpara es…" -> "Lámpara es…"
+		out = out.replace(HEBREW_LETTER_HEADING, "");
+	}
+	if (!out) throw new Error(`Empty verse after fix-ups in ${where}`);
+	return out;
+}
+
+function sentenceCaseSpanish(text) {
+	return text.replace(new RegExp(CAPS_WORD, "gu"), (w, offset) => {
+		if (KEEP_CAPS.has(w)) return w;
+		// "Y VI un cielo nuevo": the capitalised word follows a one-letter first word
+		if (/^\p{Lu} $/u.test(text.slice(0, offset))) return w.toLowerCase();
+		return w[0] + w.slice(1).toLowerCase();
+	});
+}
+
 async function passageText(source, range, reference) {
 	const data = await fetchChapter(source, range.bookId, range.chapter);
 	const verses = new Map();
@@ -267,9 +336,13 @@ async function passageText(source, range, reference) {
 	for (let n = range.start; n <= range.end; n++) {
 		const verse = verses.get(n);
 		if (!verse) throw new Error(`${source}: ${reference} has no verse ${n}`);
-		parts.push(verseItemText(verse, `${source} ${reference}`));
+		const where = `${source} ${reference}`;
+		let part = verseItemText(verse, where);
+		if (source === SPANISH_SOURCE) part = spanishVerseFixups(part, range, n, where);
+		parts.push(part);
 	}
-	const text = cleanText(parts.join(" "));
+	let text = cleanText(parts.join(" "));
+	if (source === SPANISH_SOURCE) text = sentenceCaseSpanish(text);
 	if (!text) throw new Error(`${source}: empty text for ${reference}`);
 	return text;
 }
@@ -343,6 +416,7 @@ async function main() {
 		verses.push({
 			id: slugify(entry.reference),
 			reference: entry.reference,
+			referenceEs: referenceEs(entry.reference),
 			theme: entry.theme,
 			text,
 		});
