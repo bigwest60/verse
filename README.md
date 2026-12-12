@@ -1,15 +1,24 @@
 # Verse — Bible Verse Website
 
-A simple, elegant website that displays random Bible verses with themed background images. Live at [bigwest60.github.io/verse](https://bigwest60.github.io/verse/).
+A simple, elegant website that displays a daily Bible verse with themed background images, plus random verses on demand. Live at [bigwest60.github.io/verse](https://bigwest60.github.io/verse/).
 
 ## Features
 
-- Random Bible verse display with theme-based backgrounds
-- Dark/light mode (auto-detects system preference, toggle with keyboard or button)
-- Dual-layer background crossfade with responsive WebP/JPG images
-- Mobile-responsive design
-- Keyboard shortcuts: `Space` (new verse), `T` (toggle theme), `S` (share), `H`/`?` (help)
-- Static site generation for deployment
+- **Daily verse** — 365 themed verses, one per day, plus a random verse on demand
+- **Multiple translations** — WEB, KJV, BSB, ASV and NIV in English, Reina-Valera 1909 in Spanish; compare translations side by side with a diff view
+- **English & Spanish interface** — full i18n, including a Spanish help page and feeds
+- **Themed backgrounds** — dual-layer crossfade with responsive WebP/JPG images per theme
+- **Dark/light mode** — auto-detects system preference, toggle with `T` or the button
+- **Library** — favorites, history and full-text search, with export/import
+- **Memorize mode** — type-a-verse practice with hints, word marking and accent-insensitive checking
+- **Read aloud** — speech-synthesis playback of the verse
+- **Share** — native share, or download the verse as an image
+- **Embeddable widget** — drop a verse into any page via `embed.html`
+- **Reading settings** — font size, font family and line spacing
+- **Installable PWA** — offline support via a service worker; add to your home screen
+- **Feeds & calendar** — RSS feed and `.ics` calendar subscription for the daily verse (English and Spanish)
+- **Keyboard shortcuts** — `Space` (new verse), `T` (toggle theme), `S` (share), `H`/`?` (help)
+- **Accessible & SEO-friendly** — screen-reader labels, semantic markup, sitemap, robots.txt and a social preview image
 
 ## Project Structure
 
