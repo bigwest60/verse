@@ -109,8 +109,18 @@ export function fitVerse(text, maxHeight = TEXT_BOTTOM - TEXT_TOP) {
 
 const num = (n) => Math.round(n * 100) / 100;
 
-/** The preview as an SVG string. */
-export function verseImageSvg({ reference, text, theme, abbr }) {
+/**
+ * The preview as an SVG string. `theme` picks the colours; `themeLabel` (the
+ * theme's name in the image's language) and `brand` are what is written.
+ */
+export function verseImageSvg({
+	reference,
+	text,
+	theme,
+	abbr,
+	themeLabel = theme,
+	brand = "Daily Verse",
+}) {
 	const [c1, c2] = (THEME_COLORS[theme] || THEME_COLORS.holiness).light;
 	const { lines, size, lineHeight } = fitVerse(text);
 
@@ -124,8 +134,10 @@ export function verseImageSvg({ reference, text, theme, abbr }) {
 		)
 		.join("");
 
-	const label = (theme || "").toUpperCase();
-	const markD = textPath("DAILY VERSE", MARGIN + 60, 78, 24, { tracking: 5 });
+	const label = (themeLabel || "").toUpperCase();
+	const markD = textPath(brand.toUpperCase(), MARGIN + 60, 78, 24, {
+		tracking: 5,
+	});
 	const themeD = label
 		? textPath(label, WIDTH - MARGIN, 78, 20, { tracking: 4, anchor: "end" })
 		: "";
@@ -187,7 +199,14 @@ export function imageCacheKey(verse) {
 		.createHash("sha1")
 		.update(sourceHash)
 		.update(
-			JSON.stringify([verse.reference, verse.text, verse.theme, verse.abbr]),
+			JSON.stringify([
+				verse.reference,
+				verse.text,
+				verse.theme,
+				verse.abbr,
+				verse.themeLabel,
+				verse.brand,
+			]),
 		)
 		.digest("hex")
 		.slice(0, 20);

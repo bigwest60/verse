@@ -19,13 +19,16 @@
       if (["s", "m", "l", "xl"].indexOf(s.size) > -1) r.textSize = s.size;
       if (["normal", "relaxed"].indexOf(s.spacing) > -1) r.lineSpacing = s.spacing;
       if (["serif", "sans"].indexOf(s.font) > -1) r.readingFont = s.font;
-      // Interface language (i18n.js resolveLanguage): saved, else browser, else en.
-      var l = null;
+      // Interface language (i18n.js): a link's lang= for this visit, else saved,
+      // else browser, else en.
+      var l = new URLSearchParams(location.search).get("lang");
       var langs = navigator.languages || [navigator.language || ""];
       var i;
-      try {
-        l = localStorage.getItem("uiLanguage");
-      } catch (_e) {}
+      if (l !== "en" && l !== "es") {
+        try {
+          l = localStorage.getItem("uiLanguage");
+        } catch (_e) {}
+      }
       if (l !== "en" && l !== "es") {
         l = "en";
         for (i = 0; i < langs.length; i++) {
@@ -40,6 +43,7 @@
   </script>
   <link rel="manifest" href="manifest.json">
   <link rel="alternate" type="application/rss+xml" title="Daily Verse" href="feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Versículo diario" hreflang="es" href="es/feed.xml">
   <meta name="theme-color" content="#4a5568">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">

@@ -35,6 +35,7 @@ import {
 	normalizeTranslation,
 	parseFavorites,
 	parseVerseParams,
+	parseVisitLanguage,
 	pickVerseText,
 	randomOtherIndex,
 	removeFavorite,
@@ -68,6 +69,8 @@ let versesCache = null;
 // Translation shown; saved under "translation" when the visitor picks one.
 let currentTranslation = null;
 let renderToken = 0;
+// Interface language asked for by the link (lang=), if any.
+let visitLanguage = null;
 
 // DOM Elements
 let verseCard;
@@ -440,15 +443,15 @@ function pageUrlFor(index) {
 }
 
 /**
- * Absolute link to share for the current verse: its generated page (v/<id>/,
- * which has the link preview and opens the app on this verse on any day), plus
- * t= when the shown translation isn't the site default.
+ * Absolute link to share for the current verse: its generated page (v/<id>/, or
+ * es/v/<id>/ for Spanish text, which has the link preview and opens the app on
+ * this verse on any day), plus t= when that page wouldn't show this translation.
  */
 function shareUrl() {
 	const shown = displayedVerse();
 	const t =
 		shown.translation === defaultTranslation() ? null : shown.translation;
-	return buildVerseSharePageUrl(location.href, currentVerse.id, t);
+	return buildVerseSharePageUrl(location.href, currentVerse.id, t, shown.lang);
 }
 
 /**
@@ -1004,8 +1007,10 @@ function init() {
 	if (!verseCard) {
 		return;
 	}
-	// Interface language first, so nothing renders in the wrong one.
-	initLanguage();
+	// Interface language first, so nothing renders in the wrong one. A link's
+	// lang= applies to this visit only (read before the URL is tidied).
+	visitLanguage = parseVisitLanguage(location.search);
+	initLanguage(visitLanguage);
 	applyTranslations();
 	updateHelpLinks();
 	fitHeader();
@@ -1243,7 +1248,9 @@ async function start() {
 	);
 	// First visit with a Spanish interface: read the Spanish Bible, and keep it
 	// as the visitor's choice so UI language and translation stay independent.
+	// (Not when a link chose the language: that must not outlast the visit.)
 	if (
+		visitLanguage === null &&
 		readStorage("translation") === null &&
 		getLanguage() === "es" &&
 		versesCache.translations.rvr
