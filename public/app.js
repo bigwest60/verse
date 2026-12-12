@@ -54,6 +54,7 @@ let isLoadingBackground = false;
 let pendingThemeChange = null;
 let currentBackgroundImage = "";
 let activeLayer = 1;
+let serviceWorker = null; // the active service worker, once registered
 
 // Cache for preloaded images
 const imageCache = new Map();
@@ -239,6 +240,7 @@ async function setThemeText(theme) {
 			// Update tracking variables
 			currentBackgroundImage = imagePath;
 			activeLayer = activeLayer === 1 ? 2 : 1;
+			cacheBackgroundOffline();
 
 			// Wait for transition to complete
 			await new Promise((resolve) =>
@@ -1307,8 +1309,25 @@ function registerServiceWorker() {
 		});
 	if (document.readyState === "complete") register();
 	else window.addEventListener("load", register);
+	// First visit: the background loaded before the worker controlled the page,
+	// so it isn't cached yet. Hand it over once the worker is active.
+	navigator.serviceWorker.ready
+		.then((reg) => {
+			serviceWorker = reg.active;
+			cacheBackgroundOffline();
+		})
+		.catch(() => {});
 }
 registerServiceWorker();
+
+/** Ask the service worker to keep the current background for offline visits. */
+function cacheBackgroundOffline() {
+	if (!serviceWorker || !currentBackgroundImage) return;
+	serviceWorker.postMessage({
+		type: "cache-images",
+		urls: [new URL(currentBackgroundImage, document.baseURI).href],
+	});
+}
 
 /**
  * Displays a toast notification.
