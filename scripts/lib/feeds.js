@@ -84,7 +84,7 @@ ${items.join("\n")}
 export const icsEscape = (s) =>
 	String(s)
 		.replace(/\\/g, "\\\\")
-		.replace(/;/g, ";")
+		.replace(/;/g, "\\;")
 		.replace(/,/g, "\\,")
 		.replace(/\r\n|\r|\n/g, "\\n");
 

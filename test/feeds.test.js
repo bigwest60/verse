@@ -65,7 +65,7 @@ describe("buildRss", () => {
 
 describe("iCalendar", () => {
 	it("escapes TEXT values", () => {
-		expect(icsEscape("a,b;c\\d\ne")).toBe("a\\,b\;c\\\\d\\ne");
+		expect(icsEscape("a,b;c\\d\ne")).toBe("a\\,b\\;c\\\\d\\ne");
 	});
 
 	it("folds at 75 octets without splitting characters", () => {
@@ -107,7 +107,7 @@ describe("iCalendar", () => {
 
 	it("escapes the description and includes the text and link", () => {
 		const desc = lines.find((l) => l.startsWith("DESCRIPTION:Text 344 "));
-		expect(desc).toContain("semi\;colon \\\\ and");
+		expect(desc).toContain("semi\\;colon \\\\ and");
 		expect(desc).toContain("\\n\\n— Book 345:1 (WEB)\\nhttps://bigwest60.github.io/verse/v/book-345-1/");
 	});
 
