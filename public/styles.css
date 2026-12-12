@@ -810,9 +810,6 @@ header .help-button svg {
 }
 
 /* Ensure all SVG paths and elements use the same properties */
-header #themeToggle svg path,
-header #themeToggle svg circle,
-header #themeToggle svg line,
 header .share-button svg path,
 header .share-button svg circle,
 header .share-button svg line,
@@ -820,25 +817,10 @@ header .favorites-button svg path,
 header .settings-button svg path,
 header .help-button svg path,
 header .help-button svg circle,
-header .help-button svg line {
-	stroke: var(--text-color);
-	fill: none;
-	stroke-width: 2.5px;
-}
-
-/* Dark theme overrides */
-[data-theme="dark"] header #themeToggle svg,
-[data-theme="dark"] header .share-button svg,
-[data-theme="dark"] header .help-button svg,
-[data-theme="dark"] header #themeToggle svg path,
-[data-theme="dark"] header #themeToggle svg circle,
-[data-theme="dark"] header #themeToggle svg line,
-[data-theme="dark"] header .share-button svg path,
-[data-theme="dark"] header .share-button svg circle,
-[data-theme="dark"] header .share-button svg line,
-[data-theme="dark"] header .help-button svg path,
-[data-theme="dark"] header .help-button svg circle,
-[data-theme="dark"] header .help-button svg line {
+header .help-button svg line,
+header #themeToggle svg path,
+header #themeToggle svg circle,
+header #themeToggle svg line {
 	stroke: var(--text-color);
 	fill: none;
 	stroke-width: 2.5px;
