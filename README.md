@@ -84,15 +84,14 @@ verse/
 |---|---|---|
 | `deploy.yml` | Push to `main`, daily 05:00, manual | Tests, builds and publishes the site, rolling the home page preview, feed and calendar over to the new verse |
 | `health.yml` | Daily 07:00, manual | Fails if the live site isn't showing today's verse |
-| `keepalive.yml` | Mondays 04:23, manual | Keeps GitHub from disabling the scheduled workflows |
 
 GitHub can start scheduled runs late, especially when it is busy.
 
-### Keepalive
+### Scheduled workflows stop after 60 quiet days
 
-In a public repository, GitHub [disables scheduled workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) after 60 days with no repository activity. When the last commit on `main` is at least 45 days old, `keepalive.yml` writes the current time to `.github/keepalive`, commits it as `github-actions[bot]` and pushes. In an actively developed repository it commits nothing. The push does not start a deploy; the next daily build picks it up.
+In a public repository, GitHub [disables scheduled workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) after 60 days with no repository activity. This applies to both the daily deploy (`deploy.yml`) and the health check (`health.yml`), and the daily deploy does not count as activity. The home page preview, feed and calendar then stop updating, and the health check cannot warn you because it is disabled too.
 
-GitHub does not document exactly what counts as activity. It also does not document that re-enabling a workflow through the API resets the 60-day count, so the keepalive uses a commit instead. If `main` gets a branch protection rule that blocks this push, the run fails: allow the push or remove the workflow.
+There is deliberately no automated keepalive. In a quiet period, push a commit at least every 60 days: a push before the deadline restarts the count. Once a workflow has been disabled, an ordinary push does not turn it back on, so [re-enable it](#re-enabling-a-disabled-workflow).
 
 ### Health check
 
@@ -107,15 +106,14 @@ Between 00:00 UTC and that day's build, the site still shows the previous verse,
 
 ### Re-enabling a disabled workflow
 
-In the repository, open **Actions**, pick the workflow in the sidebar and click **Enable workflow**. Or use the GitHub CLI:
+A disabled workflow does not run for any trigger, so re-enable both. In the repository, open **Actions**, pick **Deploy to GitHub Pages** in the sidebar and click **Enable workflow**, then do the same for **Check live site**. Or use the GitHub CLI:
 
 ```bash
 gh workflow enable deploy.yml
 gh workflow enable health.yml
-gh workflow enable keepalive.yml
 ```
 
-The health check cannot report anything while it is disabled itself, so after a long quiet period check all three.
+Then run the deploy once by hand (`gh workflow run deploy.yml`) instead of waiting for 05:00 UTC.
 
 ### Who gets failure emails
 
