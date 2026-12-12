@@ -4,6 +4,7 @@ import {
 	expect,
 	expectVerse,
 	openApp,
+	openWithKeyboard,
 	TODAY,
 	test,
 	ui,
@@ -18,9 +19,7 @@ test("theme browser: open, switch theme, pick a verse, Esc closes and focus retu
 	await expect(themeBtn).toHaveText(ui(`themeName.${TODAY.theme}`));
 
 	// Open from the keyboard (WebKit doesn't focus buttons on click).
-	await themeBtn.focus();
-	await page.keyboard.press("Enter");
-	await expect(dialog).toBeVisible();
+	await openWithKeyboard(themeBtn, dialog);
 	const current = versesInTheme(data.verses, TODAY.theme);
 	await expect(dialog.locator(".panel-item")).toHaveCount(current.length);
 	await expect(
@@ -48,9 +47,7 @@ test("theme browser: open, switch theme, pick a verse, Esc closes and focus retu
 	await expect(themeBtn).toHaveText(ui(`themeName.${pick.theme}`));
 
 	// Esc closes and focus goes back to the button that opened it.
-	await themeBtn.focus();
-	await page.keyboard.press("Enter");
-	await expect(dialog).toBeVisible();
+	await openWithKeyboard(themeBtn, dialog);
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();
 	await expect(themeBtn).toBeFocused();

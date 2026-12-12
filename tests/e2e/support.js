@@ -225,6 +225,24 @@ export async function expectVerse(
 }
 
 /**
+ * Open `dialog` from the keyboard: focus `button` and press Enter. Retried
+ * because WebKit on macOS sometimes drops programmatic focus when many
+ * browsers run in parallel (the page then has no focused element, and Enter
+ * does nothing). Keyboard activation also makes the button the element focus
+ * returns to when the dialog closes, which a click doesn't in WebKit.
+ */
+export async function openWithKeyboard(button, dialog) {
+	await expect(async () => {
+		if (!(await dialog.isVisible())) {
+			await button.focus();
+			await expect(button).toBeFocused({ timeout: 500 });
+			await button.press("Enter");
+		}
+		await expect(dialog).toBeVisible({ timeout: 1000 });
+	}).toPass();
+}
+
+/**
  * Press a keyboard shortcut on the page body (shortcuts ignore keys typed in
  * form fields, so move focus off them first).
  */

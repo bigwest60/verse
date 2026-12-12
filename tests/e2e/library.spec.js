@@ -137,6 +137,8 @@ test.describe("library", () => {
 		page,
 		browser,
 	}, testInfo) => {
+		// Two browser contexts and a file round trip: allow for a loaded machine.
+		test.slow();
 		const favorites = await addTwoFavorites(page);
 		await openLibrary(page);
 
