@@ -15,10 +15,11 @@ export const MAX_BACKUP_BYTES = 1024 * 1024;
 
 /**
  * @param {Date} date
+ * @param {string} [prefix] file name before the date (localized by the UI)
  * @returns {string} e.g. "daily-verse-backup-2026-12-11.json"
  */
-export function backupFileName(date) {
-	return `daily-verse-backup-${dateKey(date)}.json`;
+export function backupFileName(date, prefix = "daily-verse-backup") {
+	return `${prefix}-${dateKey(date)}.json`;
 }
 
 /**
@@ -67,8 +68,10 @@ function cleanIds(list, known) {
  * @param {Iterable<string>} knownIds ids of the verses in verses.json
  * @returns {{ ok: true, data: { favorites: string[], memorized: string[],
  *   history: { days: string[], views: { id: string, date: string }[] } },
- *   ignored: number } | { ok: false, error: string }}
- *   `ignored` counts entries dropped because their verse id is unknown.
+ *   ignored: number } | { ok: false, error: string, code: string, field?: string }}
+ *   `ignored` counts entries dropped because their verse id is unknown;
+ *   `code` (json, app, version, newer, list, history) names the problem so the
+ *   UI can word it in its language (`error` is the English wording).
  */
 export function parseBackup(text, knownIds) {
 	let value;
@@ -77,6 +80,7 @@ export function parseBackup(text, knownIds) {
 	} catch {
 		return {
 			ok: false,
+			code: "json",
 			error: "That file isn't a Daily Verse backup (not valid JSON).",
 		};
 	}
@@ -86,14 +90,23 @@ export function parseBackup(text, knownIds) {
 		Array.isArray(value) ||
 		value.app !== BACKUP_APP
 	) {
-		return { ok: false, error: "That file isn't a Daily Verse backup." };
+		return {
+			ok: false,
+			code: "app",
+			error: "That file isn't a Daily Verse backup.",
+		};
 	}
 	if (!Number.isInteger(value.version) || value.version < 1) {
-		return { ok: false, error: "That backup has no valid version number." };
+		return {
+			ok: false,
+			code: "version",
+			error: "That backup has no valid version number.",
+		};
 	}
 	if (value.version > BACKUP_VERSION) {
 		return {
 			ok: false,
+			code: "newer",
 			error:
 				"That backup was made by a newer version of Daily Verse. Reload the page and try again.",
 		};
@@ -102,6 +115,8 @@ export function parseBackup(text, knownIds) {
 		if (value[key] !== undefined && !Array.isArray(value[key])) {
 			return {
 				ok: false,
+				code: "list",
+				field: key,
 				error: `That backup is damaged (${key} is not a list).`,
 			};
 		}
@@ -117,6 +132,7 @@ export function parseBackup(text, knownIds) {
 	) {
 		return {
 			ok: false,
+			code: "history",
 			error: "That backup is damaged (history is not valid).",
 		};
 	}

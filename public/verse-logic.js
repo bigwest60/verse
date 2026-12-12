@@ -265,26 +265,70 @@ export function chapterUrl(reference, translation) {
 }
 
 const ORDINALS = { 1: "First", 2: "Second", 3: "Third" };
+// Spanish: "Primera de Juan" (letters, feminine), "Primero de Samuel" (books).
+const ORDINALS_ES = {
+	f: { 1: "Primera", 2: "Segunda", 3: "Tercera" },
+	m: { 1: "Primero", 2: "Segundo", 3: "Tercero" },
+};
+const MASCULINE_BOOKS_ES = new Set(["samuel", "reyes", "cronicas"]);
+
+const foldBook = (book) =>
+	book
+		.normalize("NFD")
+		.replace(/\p{M}/gu, "")
+		.toLowerCase();
+
+/** Spanish wording of a parsed reference. */
+function spokenReferenceEs(ordinal, book, chapter, from, to, toVerse) {
+	const gender = MASCULINE_BOOKS_ES.has(foldBook(book)) ? "m" : "f";
+	const name = ordinal ? `${ORDINALS_ES[gender][ordinal]} de ${book}` : book;
+	// "Salmo 23" reads better than "Salmos, capítulo 23".
+	const head = /^salmos?$/i.test(book)
+		? `Salmo ${chapter}`
+		: `${name}, capítulo ${chapter}`;
+	if (toVerse)
+		return `${head}, versículo ${from}, al capítulo ${to}, versículo ${toVerse}`;
+	if (to) return `${head}, versículos ${from} al ${to}`;
+	return `${head}, versículo ${from}`;
+}
 
 /**
  * A reference worded for a speech engine, which would otherwise read
  * "John 3:16" as "John three colon sixteen": "John 3, verse 16",
- * "1 Corinthians 13:4-7" → "First Corinthians 13, verses 4 to 7".
+ * "1 Corinthians 13:4-7" → "First Corinthians 13, verses 4 to 7". With
+ * `lang` "es": "Juan 3:16" → "Juan, capítulo 3, versículo 16",
+ * "1 Corintios 13:4-7" → "Primera de Corintios, capítulo 13, versículos 4 al 7".
  * Falls back to the reference unchanged when it can't be parsed.
  * @param {string} reference
+ * @param {string} [lang] language of the reference ("en" or "es")
  * @returns {string}
  */
-export function spokenReference(reference) {
+export function spokenReference(reference, lang = "en") {
 	const match =
 		/^\s*(?:([123])\s+)?(.*?\S)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+)(?::(\d+))?)?\s*$/.exec(
 			reference || "",
 		);
 	if (!match) return reference || "";
 	const [, ordinal, book, chapter, from, to, toVerse] = match;
+	if (String(lang).toLowerCase().startsWith("es")) {
+		return spokenReferenceEs(ordinal, book, chapter, from, to, toVerse);
+	}
 	const name = ordinal ? `${ORDINALS[ordinal]} ${book}` : book;
 	if (toVerse) return `${name} ${chapter}, verse ${from} to chapter ${to}, verse ${toVerse}`;
 	if (to) return `${name} ${chapter}, verses ${from} to ${to}`;
 	return `${name} ${chapter}, verse ${from}`;
+}
+
+/**
+ * The reference to show with a verse's text: the Spanish one (`referenceEs`)
+ * when the text shown is in Spanish, else the English one.
+ * @param {{ reference?: string, referenceEs?: string }} verse
+ * @param {string} [textLang] language of the translation shown
+ * @returns {string}
+ */
+export function localizedReference(verse, textLang = "en") {
+	if (textLang === "es" && verse?.referenceEs) return verse.referenceEs;
+	return verse?.reference || "";
 }
 
 /**
@@ -293,15 +337,26 @@ export function spokenReference(reference) {
  * @param {string} search e.g. location.search ("?t=kjv&theme=dark&bg=0")
  * @param {Record<string, unknown>} translations known translation keys
  * @param {string} fallbackTranslation
- * @returns {{ translation: string, theme: "light" | "dark" | "auto", background: boolean }}
+ * @returns {{ translation: string, theme: "light" | "dark" | "auto", background: boolean,
+ *   lang: "en" | "es" }} `lang` (the widget's labels) is `lang=` when it is en
+ *   or es, else the chosen translation's `lang`, else "en"
  */
 export function parseEmbedOptions(search, translations, fallbackTranslation) {
 	const params = new URLSearchParams(search || "");
 	const t = params.get("t")?.trim().toLowerCase();
 	const theme = params.get("theme")?.trim().toLowerCase();
+	const translation = normalizeTranslation(t, translations, fallbackTranslation);
+	const wanted = params.get("lang")?.trim().toLowerCase();
+	const lang =
+		wanted === "en" || wanted === "es"
+			? wanted
+			: translations?.[translation]?.lang === "es"
+				? "es"
+				: "en";
 	return {
-		translation: normalizeTranslation(t, translations, fallbackTranslation),
+		translation,
 		theme: theme === "light" || theme === "dark" ? theme : "auto",
 		background: params.get("bg")?.trim() !== "0",
+		lang,
 	};
 }

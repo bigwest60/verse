@@ -10,6 +10,7 @@ import {
 	formatReference,
 	listFavoriteVerses,
 	listThemes,
+	localizedReference,
 	normalizeTranslation,
 	parseFavorites,
 	parseReference,
@@ -334,6 +335,7 @@ describe("parseEmbedOptions", () => {
 			translation: "web",
 			theme: "auto",
 			background: true,
+			lang: "en",
 		});
 	});
 	it("reads valid options", () => {
@@ -341,6 +343,7 @@ describe("parseEmbedOptions", () => {
 			translation: "kjv",
 			theme: "dark",
 			background: false,
+			lang: "en",
 		});
 	});
 	it("ignores unknown values", () => {
@@ -348,6 +351,67 @@ describe("parseEmbedOptions", () => {
 			translation: "web",
 			theme: "auto",
 			background: true,
+			lang: "en",
 		});
+	});
+	it("lang follows the translation's language unless lang= is en or es", () => {
+		const withLang = { web: { lang: "en" }, rvr: { lang: "es" } };
+		expect(parseEmbedOptions("?t=rvr", withLang, "web").lang).toBe("es");
+		expect(parseEmbedOptions("?t=web", withLang, "web").lang).toBe("en");
+		expect(parseEmbedOptions("?t=rvr&lang=en", withLang, "web").lang).toBe("en");
+		expect(parseEmbedOptions("?t=web&lang=ES", withLang, "web").lang).toBe("es");
+		expect(parseEmbedOptions("?t=rvr&lang=fr", withLang, "web").lang).toBe("es");
+	});
+});
+
+describe("spokenReference in Spanish", () => {
+	it("says capítulo and versículo", () => {
+		expect(spokenReference("Juan 3:16", "es")).toBe("Juan, capítulo 3, versículo 16");
+		expect(spokenReference("Romanos 8:28", "es-MX")).toBe(
+			"Romanos, capítulo 8, versículo 28",
+		);
+	});
+	it("reads verse ranges and cross-chapter ranges", () => {
+		expect(spokenReference("Proverbios 3:5-6", "es")).toBe(
+			"Proverbios, capítulo 3, versículos 5 al 6",
+		);
+		expect(spokenReference("Juan 3:16-4:2", "es")).toBe(
+			"Juan, capítulo 3, versículo 16, al capítulo 4, versículo 2",
+		);
+	});
+	it("words numbered books as ordinals with the right gender", () => {
+		expect(spokenReference("1 Corintios 13:4-7", "es")).toBe(
+			"Primera de Corintios, capítulo 13, versículos 4 al 7",
+		);
+		expect(spokenReference("2 Timoteo 1:7", "es")).toBe(
+			"Segunda de Timoteo, capítulo 1, versículo 7",
+		);
+		expect(spokenReference("1 Samuel 16:7", "es")).toBe(
+			"Primero de Samuel, capítulo 16, versículo 7",
+		);
+		expect(spokenReference("2 Crónicas 7:14", "es")).toBe(
+			"Segundo de Crónicas, capítulo 7, versículo 14",
+		);
+	});
+	it("says Salmo for the Psalms", () => {
+		expect(spokenReference("Salmos 23:1", "es")).toBe("Salmo 23, versículo 1");
+		expect(spokenReference("Salmos 23:2-3", "es")).toBe("Salmo 23, versículos 2 al 3");
+	});
+	it("keeps English wording by default and for en", () => {
+		expect(spokenReference("John 3:16")).toBe("John 3, verse 16");
+		expect(spokenReference("John 3:16", "en")).toBe("John 3, verse 16");
+		expect(spokenReference("Amén", "es")).toBe("Amén");
+	});
+});
+
+describe("localizedReference", () => {
+	const verse = { reference: "John 3:16", referenceEs: "Juan 3:16" };
+	it("uses referenceEs for Spanish text", () => {
+		expect(localizedReference(verse, "es")).toBe("Juan 3:16");
+	});
+	it("uses the English reference otherwise, or when referenceEs is missing", () => {
+		expect(localizedReference(verse, "en")).toBe("John 3:16");
+		expect(localizedReference(verse)).toBe("John 3:16");
+		expect(localizedReference({ reference: "John 3:16" }, "es")).toBe("John 3:16");
 	});
 });

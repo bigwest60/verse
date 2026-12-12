@@ -7,6 +7,7 @@ import {
 	mergeBackup,
 	parseBackup,
 } from "../public/favorites-io.js";
+import { MESSAGES } from "../public/i18n.js";
 
 const known = ["a", "b", "c", "d"];
 const empty = () => ({
@@ -20,6 +21,11 @@ describe("backupFileName", () => {
 		expect(backupFileName(new Date(2026, 11, 1, 23, 59))).toBe(
 			"daily-verse-backup-2026-12-01.json",
 		);
+	});
+	it("takes a localized prefix", () => {
+		expect(
+			backupFileName(new Date(2026, 11, 1), "versiculo-diario-respaldo"),
+		).toBe("versiculo-diario-respaldo-2026-12-01.json");
 	});
 });
 
@@ -95,6 +101,21 @@ describe("createBackup / parseBackup", () => {
 		const parsed = parseBackup(text, known);
 		expect(parsed.ok).toBe(false);
 		expect(parsed.error).toMatch(/\S/);
+	});
+
+	it.each([
+		["not json", "{", "json"],
+		["another app", '{"app":"x","version":1}', "app"],
+		["bad version", '{"app":"daily-verse","version":"1"}', "version"],
+		["newer version", '{"app":"daily-verse","version":99}', "newer"],
+		["not a list", '{"app":"daily-verse","version":1,"memorized":{}}', "list"],
+		["bad history", '{"app":"daily-verse","version":1,"history":[]}', "history"],
+	])("names the problem with a code (%s), for the UI to translate", (_l, text, code) => {
+		const parsed = parseBackup(text, known);
+		expect(parsed.code).toBe(code);
+		expect(MESSAGES.en[`backup.error.${code}`]).toBeTruthy();
+		expect(MESSAGES.es[`backup.error.${code}`]).toBeTruthy();
+		if (code === "list") expect(parsed.field).toBe("memorized");
 	});
 });
 

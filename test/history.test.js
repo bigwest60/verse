@@ -195,4 +195,13 @@ describe("groupViewsByDate / dayHeading", () => {
 		expect(dayHeading("2026-12-07", "2026-12-11")).toBe("Mon, Dec 7");
 		expect(dayHeading("2025-12-07", "2026-12-11")).toBe("Sun, Dec 7, 2025");
 	});
+
+	it("takes the locale and the words for today and yesterday", () => {
+		const es = { today: "Hoy", yesterday: "Ayer" };
+		expect(dayHeading("2026-12-11", "2026-12-11", "es-419", es)).toBe("Hoy");
+		expect(dayHeading("2026-12-10", "2026-12-11", "es-419", es)).toBe("Ayer");
+		expect(dayHeading("2026-12-07", "2026-12-11", "es-419", es)).toMatch(
+			/^lun.* 7 dic/,
+		);
+	});
 });
