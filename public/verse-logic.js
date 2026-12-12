@@ -209,3 +209,65 @@ export function listThemes(verses) {
 export function versesInTheme(verses, theme) {
 	return verses.filter((v) => v.theme === theme);
 }
+
+/**
+ * Book and chapter a reference starts in. The verse part is ignored, so
+ * "1 Corinthians 13:4-7", "Psalm 23:1" and a cross-chapter range like
+ * "John 3:16-4:2" give 13, 23 and 3.
+ * @param {string} reference
+ * @returns {{ book: string, chapter: number } | null}
+ */
+export function parseReference(reference) {
+	const match = /^\s*(.*?\S)\s+(\d+)(?::\d+(?:\s*[-–—]\s*\d+(?::\d+)?)?)?\s*$/.exec(
+		reference || "",
+	);
+	if (!match) return null;
+	return { book: match[1].replace(/\s+/g, " "), chapter: Number(match[2]) };
+}
+
+// Bible Gateway's version code for each translation key in verses.json.
+const GATEWAY_VERSIONS = {
+	web: "WEB",
+	kjv: "KJV",
+	bsb: "BSB",
+	asv: "ASV",
+	niv: "NIV",
+	rvr: "RVR1909",
+};
+
+/**
+ * Bible Gateway link to the whole chapter a verse is in.
+ * @param {string} reference e.g. "1 Corinthians 13:4-7"
+ * @param {string} translation translation key actually being shown (web, kjv, ...)
+ * @returns {string | null} null when the reference or translation is unknown
+ */
+export function chapterUrl(reference, translation) {
+	const parsed = parseReference(reference);
+	const version = GATEWAY_VERSIONS[translation];
+	if (!parsed || !version) return null;
+	const search = encodeURIComponent(`${parsed.book} ${parsed.chapter}`);
+	return `https://www.biblegateway.com/passage/?search=${search}&version=${version}`;
+}
+
+const ORDINALS = { 1: "First", 2: "Second", 3: "Third" };
+
+/**
+ * A reference worded for a speech engine, which would otherwise read
+ * "John 3:16" as "John three colon sixteen": "John 3, verse 16",
+ * "1 Corinthians 13:4-7" → "First Corinthians 13, verses 4 to 7".
+ * Falls back to the reference unchanged when it can't be parsed.
+ * @param {string} reference
+ * @returns {string}
+ */
+export function spokenReference(reference) {
+	const match =
+		/^\s*(?:([123])\s+)?(.*?\S)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+)(?::(\d+))?)?\s*$/.exec(
+			reference || "",
+		);
+	if (!match) return reference || "";
+	const [, ordinal, book, chapter, from, to, toVerse] = match;
+	const name = ordinal ? `${ORDINALS[ordinal]} ${book}` : book;
+	if (toVerse) return `${name} ${chapter}, verse ${from} to chapter ${to}, verse ${toVerse}`;
+	if (to) return `${name} ${chapter}, verses ${from} to ${to}`;
+	return `${name} ${chapter}, verse ${from}`;
+}

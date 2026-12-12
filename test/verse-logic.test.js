@@ -3,16 +3,19 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
 	buildVerseUrl,
+	chapterUrl,
 	dayOfYearIndex,
 	formatReference,
 	listFavoriteVerses,
 	listThemes,
 	normalizeTranslation,
 	parseFavorites,
+	parseReference,
 	parseVerseParams,
 	pickVerseText,
 	randomOtherIndex,
 	removeFavorite,
+	spokenReference,
 	toggleFavorite,
 	verseOfTheDayIndex,
 	versesInTheme,
@@ -212,5 +215,90 @@ describe("against the real data", () => {
 		const picked = pickVerseText(v, "niv", data.defaultTranslation);
 		expect(picked.translation).toBe("web");
 		expect(picked.isFallback).toBe(true);
+	});
+});
+
+describe("parseReference", () => {
+	it("reads book and chapter, ignoring the verses", () => {
+		expect(parseReference("John 3:16")).toEqual({ book: "John", chapter: 3 });
+		expect(parseReference("Psalm 23:1")).toEqual({ book: "Psalm", chapter: 23 });
+		expect(parseReference("1 Corinthians 13:4-7")).toEqual({
+			book: "1 Corinthians",
+			chapter: 13,
+		});
+		expect(parseReference("Song of Solomon 2:4")).toEqual({
+			book: "Song of Solomon",
+			chapter: 2,
+		});
+	});
+
+	it("uses the first chapter of a cross-chapter range", () => {
+		expect(parseReference("John 3:16-4:2")).toEqual({ book: "John", chapter: 3 });
+		expect(parseReference("John 3:16–4:2")).toEqual({ book: "John", chapter: 3 });
+	});
+
+	it("returns null for anything it can't read", () => {
+		expect(parseReference("")).toBeNull();
+		expect(parseReference(undefined)).toBeNull();
+		expect(parseReference("Amen")).toBeNull();
+		expect(parseReference("3:16")).toBeNull();
+	});
+
+	it("parses every reference in verses.json", () => {
+		const data = JSON.parse(
+			fs.readFileSync(path.resolve("public/verses.json"), "utf8"),
+		);
+		for (const verse of data.verses) {
+			expect(parseReference(verse.reference), verse.reference).not.toBeNull();
+		}
+	});
+});
+
+describe("chapterUrl", () => {
+	it("links the chapter in the shown translation", () => {
+		expect(chapterUrl("1 Corinthians 13:4-7", "kjv")).toBe(
+			"https://www.biblegateway.com/passage/?search=1%20Corinthians%2013&version=KJV",
+		);
+		expect(chapterUrl("Psalm 23:1", "web")).toContain("version=WEB");
+		expect(chapterUrl("Psalm 23:1", "bsb")).toContain("version=BSB");
+		expect(chapterUrl("Psalm 23:1", "asv")).toContain("version=ASV");
+		expect(chapterUrl("Psalm 23:1", "niv")).toContain("version=NIV");
+		expect(chapterUrl("Psalm 23:1", "rvr")).toContain("version=RVR1909");
+	});
+
+	it("encodes multi-word books", () => {
+		expect(chapterUrl("Song of Solomon 2:4", "web")).toContain(
+			"search=Song%20of%20Solomon%202&",
+		);
+	});
+
+	it("is null for an unknown translation or reference", () => {
+		expect(chapterUrl("John 3:16", "xyz")).toBeNull();
+		expect(chapterUrl("nonsense", "web")).toBeNull();
+	});
+});
+
+describe("spokenReference", () => {
+	it("words chapter and verse", () => {
+		expect(spokenReference("John 3:16")).toBe("John 3, verse 16");
+		expect(spokenReference("Psalm 23:1-3")).toBe("Psalm 23, verses 1 to 3");
+	});
+
+	it("spells out numbered books", () => {
+		expect(spokenReference("1 Corinthians 13:4-7")).toBe(
+			"First Corinthians 13, verses 4 to 7",
+		);
+		expect(spokenReference("2 Timothy 1:7")).toBe("Second Timothy 1, verse 7");
+	});
+
+	it("words a cross-chapter range", () => {
+		expect(spokenReference("John 3:16-4:2")).toBe(
+			"John 3, verse 16 to chapter 4, verse 2",
+		);
+	});
+
+	it("leaves unparseable text alone", () => {
+		expect(spokenReference("Amen")).toBe("Amen");
+		expect(spokenReference("")).toBe("");
 	});
 });
