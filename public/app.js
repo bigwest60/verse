@@ -1,5 +1,6 @@
 import { createVerseImage } from "./share-image.js";
 import {
+	buildVerseSharePageUrl,
 	buildVerseUrl,
 	formatReference,
 	listFavoriteVerses,
@@ -381,15 +382,15 @@ function pageUrlFor(index) {
 }
 
 /**
- * Absolute link to share for the current verse. Always carries ?v= so it
- * still opens this verse on another day, plus t= when the shown translation
- * isn't the site default.
+ * Absolute link to share for the current verse: its generated page (v/<id>/,
+ * which has the link preview and opens the app on this verse on any day), plus
+ * t= when the shown translation isn't the site default.
  */
 function shareUrl() {
 	const shown = displayedVerse();
 	const t =
 		shown.translation === defaultTranslation() ? null : shown.translation;
-	return buildVerseUrl(location.href, currentVerse.id, t);
+	return buildVerseSharePageUrl(location.href, currentVerse.id, t);
 }
 
 /**

@@ -103,6 +103,19 @@ async function networkFirst(event, request, isPage) {
 		const cached = await cache.match(key, { ignoreSearch: !isPage });
 		if (cached) return cached;
 		if (isPage) {
+			// Share page (v/<id>/) while offline: it only redirects to the app, so
+			// send the visitor there directly (the shell can't load from this path).
+			const url = new URL(request.url);
+			const shared = url.pathname
+				.slice(scopeUrl.pathname.length)
+				.match(/^v\/([a-z0-9-]+)\/?$/);
+			if (shared) {
+				const target = new URL(scopeUrl.href);
+				target.searchParams.set("v", shared[1]);
+				const t = url.searchParams.get("t");
+				if (t) target.searchParams.set("t", t);
+				return Response.redirect(target.href, 302);
+			}
 			// Unknown page while offline: fall back to the app shell.
 			const shell = await cache.match(scopeUrl.href);
 			if (shell) return shell;
