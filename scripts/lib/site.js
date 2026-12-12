@@ -65,6 +65,8 @@ export function loadVerseData(lang = "en") {
 }
 
 /** URL of a verse's share page, e.g. https://…/verse/v/john-3-16/ */
+/** URL of an edition's home page (the app, or the Spanish landing page). */
+export const homeUrl = (lang = "en") => `${SITE_URL}${EDITIONS[lang].dir}`;
 export const verseUrl = (id, lang = "en") =>
 	`${SITE_URL}${EDITIONS[lang].dir}v/${id}/`;
 /** URL of a verse's preview image. */

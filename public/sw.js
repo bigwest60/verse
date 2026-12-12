@@ -136,13 +136,18 @@ async function networkFirst(event, request, isPage) {
 		const cached = await cache.match(key, { ignoreSearch: !isPage });
 		if (cached) return cached;
 		if (isPage) {
-			// Share page (v/<id>/ or es/v/<id>/) while offline: it only redirects
-			// to the app, so send the visitor there directly (the shell can't load
-			// from this path).
+			// Share page (v/<id>/ or es/v/<id>/) or the Spanish home page (es/)
+			// while offline: each only redirects to the app, so send the visitor
+			// there directly (the shell can't load from this path).
 			const url = new URL(request.url);
-			const shared = url.pathname
-				.slice(scopeUrl.pathname.length)
-				.match(/^(es\/)?v\/([a-z0-9-]+)\/?$/);
+			const sub = url.pathname.slice(scopeUrl.pathname.length);
+			if (/^es(\/(index\.html)?)?$/.test(sub)) {
+				const target = new URL(scopeUrl.href);
+				target.searchParams.set("t", url.searchParams.get("t") || "rvr");
+				target.searchParams.set("lang", "es");
+				return Response.redirect(target.href, 302);
+			}
+			const shared = sub.match(/^(es\/)?v\/([a-z0-9-]+)\/?$/);
 			if (shared) {
 				const [, spanish, id] = shared;
 				const target = new URL(scopeUrl.href);

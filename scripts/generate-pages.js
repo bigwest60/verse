@@ -17,6 +17,7 @@ import {
 import {
 	personalizeHomeHtml,
 	renderSitemap,
+	renderSpanishHome,
 	renderVersePage,
 } from "./lib/verse-page.js";
 
@@ -97,6 +98,17 @@ async function main() {
 			`  WARNING: home page keeps the generic preview: ${e.message}`,
 		);
 	}
+
+	// 4. The Spanish home page, on today's verse in Spanish (its preview image
+	// is the share page's, written above).
+	const es = loadVerseData("es");
+	const todayEs = verseForDay(es.verses, day);
+	fs.mkdirSync(path.join(DIST_DIR, EDITIONS.es.dir), { recursive: true });
+	fs.writeFileSync(
+		path.join(DIST_DIR, EDITIONS.es.dir, "index.html"),
+		renderSpanishHome(todayEs, es.abbr),
+	);
+	console.log(`  Wrote dist/es/index.html: ${todayEs.reference}`);
 
 	console.log(
 		`  Verse pages done in ${((Date.now() - started) / 1000).toFixed(1)}s`,

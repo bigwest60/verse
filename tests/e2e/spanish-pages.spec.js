@@ -132,3 +132,66 @@ test.describe("Spanish share pages /verse/es/v/<id>/", () => {
 		).toEqual([null, null]);
 	});
 });
+
+test.describe("Spanish home page /verse/es/", () => {
+	test("has Spanish preview tags and pairs with the English home page", async ({
+		request,
+	}) => {
+		const response = await request.get("es/");
+		expect(response.status()).toBe(200);
+		const html = await response.text();
+		const meta = Object.fromEntries(
+			tags(html, /<meta property="[^"]+" content="[^"]*">/g).map((t) => [
+				t.property,
+				t.content,
+			]),
+		);
+		expect(html).toMatch(/<html lang="es">/);
+		expect(meta["og:title"]).toContain(ui("brand", {}, "es"));
+		expect(meta["og:url"]).toBe(`${SITE}es/`);
+		expect(meta["og:image"]).toMatch(
+			new RegExp(`^${SITE}es/v/[a-z0-9-]+/og\\.png$`),
+		);
+		// Its preview image is a real page's.
+		const image = await request.get(meta["og:image"].slice(SITE.length));
+		expect(image.status()).toBe(200);
+		expect(image.headers()["content-type"]).toBe("image/png");
+
+		const pairs = {
+			en: SITE,
+			es: `${SITE}es/`,
+			"x-default": SITE,
+		};
+		for (const page of [html, await (await request.get("")).text()]) {
+			expect(
+				Object.fromEntries(
+					tags(page, /<link rel="alternate" hreflang="[^"]+" href[^>]*>/g).map(
+						(t) => [t.hreflang, t.href],
+					),
+				),
+			).toEqual(pairs);
+		}
+	});
+
+	test("opens the app in Spanish with RVR, for that visit only", async ({
+		page,
+	}) => {
+		await openApp(page);
+		await page.evaluate(() => {
+			localStorage.setItem("uiLanguage", "en");
+			localStorage.setItem("translation", "kjv");
+		});
+
+		await page.goto("es/");
+		await expect(page).toHaveURL(/\/verse\/(\?[^#]*)?$/);
+		expect(page.url()).not.toContain("/es/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "es");
+		await expect(page.locator("#translationSelect")).toHaveValue("rvr");
+		expect(
+			await page.evaluate(() => [
+				localStorage.getItem("uiLanguage"),
+				localStorage.getItem("translation"),
+			]),
+		).toEqual(["en", "kjv"]);
+	});
+});
