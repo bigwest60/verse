@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
 	parseEmbedOptions,
+	buildVerseSharePageUrl,
 	buildVerseUrl,
 	chapterUrl,
 	dayOfYearIndex,
@@ -116,6 +117,28 @@ describe("verse link params", () => {
 			id: "1-john-4-7-8",
 			translation: "niv",
 		});
+	});
+});
+
+describe("buildVerseSharePageUrl", () => {
+	it("points at the verse's generated page under the app's path", () => {
+		const page = "https://bigwest60.github.io/verse/?v=old&x=1#top";
+		expect(buildVerseSharePageUrl(page, "john-3-16")).toBe(
+			"https://bigwest60.github.io/verse/v/john-3-16/",
+		);
+		expect(buildVerseSharePageUrl("http://localhost:8080/index.html", "psalm-23-1")).toBe(
+			"http://localhost:8080/v/psalm-23-1/",
+		);
+	});
+
+	it("adds t= only when a translation is given", () => {
+		const page = "https://bigwest60.github.io/verse/";
+		expect(buildVerseSharePageUrl(page, "john-3-16", "kjv")).toBe(
+			"https://bigwest60.github.io/verse/v/john-3-16/?t=kjv",
+		);
+		expect(buildVerseSharePageUrl(page, "john-3-16", null)).toBe(
+			"https://bigwest60.github.io/verse/v/john-3-16/",
+		);
 	});
 });
 

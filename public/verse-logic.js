@@ -78,6 +78,21 @@ export function buildVerseUrl(pageHref, id, translation = null) {
 }
 
 /**
+ * Build the shareable URL of a verse: its generated page (`v/<id>/`, which has
+ * the link preview and sends people on to the app), resolved against the app's
+ * own URL.
+ * @param {string} pageHref the app's URL (location.href); its query and hash are dropped
+ * @param {string} id verse id
+ * @param {string | null} [translation] adds `t=` when given (the page passes it on to the app)
+ * @returns {string} absolute URL
+ */
+export function buildVerseSharePageUrl(pageHref, id, translation = null) {
+	const url = new URL(`v/${encodeURIComponent(id)}/`, pageHref);
+	if (translation) url.searchParams.set("t", translation);
+	return url.href;
+}
+
+/**
  * The translation to use: `value` when it is a known key, else the default.
  * @param {unknown} value
  * @param {Record<string, unknown>} translations
