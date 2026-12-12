@@ -2,6 +2,7 @@
  * Read aloud: speaks the verse, then its reference, with the browser's
  * speech synthesis. No dependencies beyond `window.speechSynthesis`.
  */
+import { t } from "./i18n.js";
 import { spokenReference } from "./verse-logic.js";
 
 const normalizeLang = (lang) =>
@@ -68,7 +69,10 @@ export function setupReadAloud({ button, getSpeech }) {
 	function setSpeaking(value) {
 		speaking = value;
 		button.setAttribute("aria-pressed", String(value));
-		button.setAttribute("aria-label", value ? "Stop reading" : "Read aloud");
+		button.setAttribute(
+			"aria-label",
+			value ? t("action.stopReading") : t("action.readAloud"),
+		);
 	}
 
 	function stop() {
@@ -86,7 +90,8 @@ export function setupReadAloud({ button, getSpeech }) {
 		if (voices.length === 0) voices = synth.getVoices();
 		const voice = pickVoice(voices, lang);
 
-		const parts = [speech.text, spokenReference(speech.reference)].filter(
+		// The reference is in the text's language, so it is worded and spoken in it.
+		const parts = [speech.text, spokenReference(speech.reference, lang)].filter(
 			Boolean,
 		);
 		parts.forEach((part, i) => {

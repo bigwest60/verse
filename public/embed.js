@@ -1,11 +1,15 @@
 /**
  * Embeddable "verse of the day" card (embed.html). No cookies, no storage, no tracking.
- * Options (query string): t=<translation>, theme=light|dark|auto, bg=0|1.
+ * Options (query string): t=<translation>, theme=light|dark|auto, bg=0|1,
+ * lang=en|es (labels; default: the translation's language). The reference
+ * always follows the language of the text shown.
  * Posts {type: "verse-embed-height", height} to the parent window so hosts can auto-resize.
  */
+import { EMBED_MESSAGES, translateFrom } from "./i18n.js";
 import { THEME_COLORS } from "./theme-colors.js";
 import {
 	formatReference,
+	localizedReference,
 	parseEmbedOptions,
 	pickVerseText,
 	verseOfTheDayIndex,
@@ -40,11 +44,12 @@ async function main() {
 		if (!res.ok) throw new Error(String(res.status));
 		data = await res.json();
 	} catch {
-		$("text").textContent = "Today's verse could not be loaded.";
+		$("text").textContent = translate(earlyLang(), "embed.error");
 		return;
 	}
 	const fallback = data.defaultTranslation || "web";
 	const opts = parseEmbedOptions(location.search, data.translations, fallback);
+	setLanguage(opts.lang);
 	const verse = data.verses[verseOfTheDayIndex(new Date(), data.verses.length)];
 	const picked = pickVerseText(verse, opts.translation, fallback);
 	const info = (key) => data.translations?.[key] || {};
@@ -58,12 +63,21 @@ async function main() {
 		);
 	}
 
+	const textLang = info(picked.translation).lang || "en";
 	$("text").textContent = picked.text;
-	$("ref").textContent = formatReference(
-		verse.reference,
+	$("text").lang = textLang;
+	// As in the app, the reference follows the text's language (referenceEs for
+	// RVR); labels, like the missing-translation note, follow lang=.
+	const reference = formatReference(
+		localizedReference(verse, textLang),
 		info(picked.translation).abbr || picked.translation.toUpperCase(),
-		missing ? info(opts.translation).abbr || opts.translation.toUpperCase() : null,
 	);
+	$("ref").textContent = missing
+		? `${reference} ${translate(opts.lang, "verse.unavailable", {
+				abbr: info(opts.translation).abbr || opts.translation.toUpperCase(),
+			})}`
+		: reference;
+	$("ref").lang = textLang;
 	const notice = info(picked.translation).notice;
 	$("notice").textContent = notice || "";
 	$("notice").hidden = !notice;
@@ -72,5 +86,23 @@ async function main() {
 	$("link").href = url.href;
 }
 
+const translate = (lang, key, params) =>
+	translateFrom(EMBED_MESSAGES, lang, key, params);
+
+/** Language before verses.json is read: lang= when given, else English. */
+function earlyLang() {
+	const lang = new URLSearchParams(location.search).get("lang")?.trim().toLowerCase();
+	return lang === "es" ? "es" : "en";
+}
+
+/** Labels, title and <html lang> in the widget's language. */
+function setLanguage(lang) {
+	document.documentElement.lang = lang;
+	document.title = translate(lang, "brand");
+	$("link").textContent = translate(lang, "brand");
+}
+
+setLanguage(earlyLang());
+$("text").textContent = translate(earlyLang(), "embed.loading");
 new ResizeObserver(postHeight).observe(root);
 main().finally(postHeight);

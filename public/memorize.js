@@ -6,6 +6,7 @@
  * setupMemorize wires the <dialog id="memorizeDialog"> in index.html. All verse
  * text goes into the page as text nodes, never as HTML.
  */
+import { getLanguage, t } from "./i18n.js";
 
 /** Share of words hidden at each level, in percent. */
 export const LEVELS = [0, 25, 50, 75, 100];
@@ -215,6 +216,7 @@ export function setupMemorize({
 	const revealAllBtn = $("[data-mem-reveal-all]");
 
 	let verse = null;
+	let resultLanguage = null;
 	let level = 0;
 	let revealed = new Set();
 
@@ -254,8 +256,11 @@ export function setupMemorize({
 			b.setAttribute(
 				"aria-label",
 				hints
-					? `Hidden word ${hiddenNumber}, starts with ${[...token.text][0]}. Reveal`
-					: `Hidden word ${hiddenNumber}. Reveal`,
+					? t("memorize.hiddenWordHint", {
+							n: hiddenNumber,
+							letter: [...token.text][0],
+						})
+					: t("memorize.hiddenWord", { n: hiddenNumber }),
 			);
 			// Keep the blank about as wide as the word so the line shape holds.
 			b.textContent = hints
@@ -278,7 +283,7 @@ export function setupMemorize({
 		if (!markBtn || !verse) return;
 		const on = isMemorized(verse.id);
 		markBtn.setAttribute("aria-pressed", String(on));
-		markBtn.textContent = on ? "✓ Memorized" : "Mark as memorized";
+		markBtn.textContent = on ? t("memorize.isMemorized") : t("memorize.mark");
 	}
 
 	function renderResult(result) {
@@ -286,8 +291,8 @@ export function setupMemorize({
 		const summary = document.createElement("p");
 		summary.className = "mem-summary";
 		summary.textContent = result.perfect
-			? `Perfect! All ${result.total} words correct.`
-			: `${result.correct} of ${result.total} words correct.`;
+			? t("memorize.perfect", { count: result.total })
+			: t("memorize.score", { correct: result.correct, count: result.total });
 		resultEl.append(summary);
 		if (result.perfect) return;
 		const line = document.createElement("p");
@@ -301,15 +306,15 @@ export function setupMemorize({
 			span.className = `mem-${word.status}`;
 			span.textContent = word.text;
 			if (word.status === "wrong") {
-				span.title = `You typed “${word.typed}”`;
+				span.title = t("memorize.youTypedTitle", { word: word.typed });
 				const sr = document.createElement("span");
 				sr.className = "visually-hidden";
-				sr.textContent = ` (you typed ${word.typed})`;
+				sr.textContent = t("memorize.youTyped", { word: word.typed });
 				span.append(sr);
 			} else if (word.status === "missing") {
 				const sr = document.createElement("span");
 				sr.className = "visually-hidden";
-				sr.textContent = " (missing)";
+				sr.textContent = t("memorize.missing");
 				span.append(sr);
 			}
 			line.append(span);
@@ -318,7 +323,9 @@ export function setupMemorize({
 		if (result.extra.length) {
 			const extra = document.createElement("p");
 			extra.className = "mem-extra";
-			extra.textContent = `Extra words: ${result.extra.join(", ")}`;
+			extra.textContent = t("memorize.extra", {
+				words: result.extra.join(", "),
+			});
 			resultEl.append(extra);
 		}
 	}
@@ -327,7 +334,7 @@ export function setupMemorize({
 		if (!verse) return;
 		const typed = typeInput.value;
 		if (!typed.trim()) {
-			resultEl.textContent = "Type the verse first, then check.";
+			resultEl.textContent = t("memorize.typeFirst");
 			return;
 		}
 		renderResult(
@@ -391,8 +398,11 @@ export function setupMemorize({
 			resultEl.textContent = "";
 			setLevel(0);
 		} else {
+			// A result checked before a language switch would read in the old one.
+			if (resultLanguage !== getLanguage()) resultEl.textContent = "";
 			renderText();
 		}
+		resultLanguage = getLanguage();
 		typeInput.lang = verse.lang;
 		renderMark();
 		open(dialog, dialog.querySelector('input[name="memLevel"]:checked'));

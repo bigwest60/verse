@@ -19,6 +19,23 @@
       if (["s", "m", "l", "xl"].indexOf(s.size) > -1) r.textSize = s.size;
       if (["normal", "relaxed"].indexOf(s.spacing) > -1) r.lineSpacing = s.spacing;
       if (["serif", "sans"].indexOf(s.font) > -1) r.readingFont = s.font;
+      // Interface language (i18n.js resolveLanguage): saved, else browser, else en.
+      var l = null;
+      var langs = navigator.languages || [navigator.language || ""];
+      var i;
+      try {
+        l = localStorage.getItem("uiLanguage");
+      } catch (e) {}
+      if (l !== "en" && l !== "es") {
+        l = "en";
+        for (i = 0; i < langs.length; i++) {
+          if (/^(en|es)([-_]|$)/i.test(langs[i])) {
+            l = langs[i].slice(0, 2).toLowerCase();
+            break;
+          }
+        }
+      }
+      document.documentElement.lang = l;
     })();
   </script>
   <link rel="manifest" href="manifest.json">
@@ -73,11 +90,11 @@
   <div class="background-layer" id="bg-layer-2"></div>
   <div class="background-overlay"></div>
   <div class="app-container">
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link" data-i18n="skipLink">Skip to content</a>
     <header>
-      <span class="wordmark" aria-hidden="true">Verses</span>
+      <span class="wordmark" aria-hidden="true" data-i18n="wordmark">Verses</span>
       <div class="translation-picker">
-        <label for="translationSelect" class="visually-hidden">Bible translation</label>
+        <label for="translationSelect" class="visually-hidden" data-i18n="header.translation">Bible translation</label>
         <span class="translation-abbr" id="translationAbbr" aria-hidden="true">WEB</span>
         <svg class="translation-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 9l6 6 6-6" />
@@ -86,7 +103,7 @@
           <option value="web">WEB · World English Bible</option>
         </select>
       </div>
-      <button id="themeToggle" aria-label="Toggle dark mode">
+      <button id="themeToggle" aria-label="Toggle dark mode" data-i18n-label="header.darkMode">
         <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
         </svg>
@@ -94,57 +111,57 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       </button>
-      <button id="shareBtn" aria-label="Share verse" class="share-button">
+      <button id="shareBtn" aria-label="Share verse" data-i18n-label="header.share" class="share-button">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v13" />
         </svg>
       </button>
-      <button id="saveImageBtn" aria-label="Save verse as image" class="share-button">
+      <button id="saveImageBtn" aria-label="Save verse as image" data-i18n-label="header.saveImage" class="share-button">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
       </button>
-      <button type="button" id="favoritesBtn" class="favorites-button" aria-label="Library: favorites, history and search" aria-haspopup="dialog">
+      <button type="button" id="favoritesBtn" class="favorites-button" aria-label="Library: favorites, history and search" data-i18n-label="header.library" aria-haspopup="dialog">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
         </svg>
       </button>
-      <button type="button" id="settingsBtn" class="settings-button" aria-label="Reading settings" aria-haspopup="dialog">
+      <button type="button" id="settingsBtn" class="settings-button" aria-label="Reading settings" data-i18n-label="header.settings" aria-haspopup="dialog">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
         </svg>
       </button>
-      <a href="help.html" class="help-button" aria-label="Help">
+      <a href="help.html" class="help-button" aria-label="Help" data-i18n-label="header.help">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z" />
         </svg>
       </a>
     </header>
     <main id="main-content">
-      <h1 class="visually-hidden">Daily Bible Verse</h1>
+      <h1 class="visually-hidden" data-i18n="pageHeading">Daily Bible Verse</h1>
       <div class="verse-card" id="verseCard">
         <p class="verse-day">
-          <span id="dayLabel">Verse of the day</span>
+          <span id="dayLabel" data-i18n="day.labelPlain">Verse of the day</span>
           <button type="button" class="today-button" id="todayBtn" hidden>
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 18l-6-6 6-6" /></svg>
-            Today's verse
+            <span data-i18n="day.today">Today's verse</span>
           </button>
           <button type="button" class="streak-badge" id="streakBadge" aria-haspopup="dialog" hidden></button>
         </p>
-        <button type="button" class="verse-theme" id="themeBtn" aria-haspopup="dialog">LOADING...</button>
+        <button type="button" class="verse-theme" id="themeBtn" aria-haspopup="dialog" data-i18n="theme.loading">LOADING...</button>
         <div class="verse-body" aria-live="polite">
-          <p class="verse-text" id="verse-text">Loading verse...</p>
+          <p class="verse-text" id="verse-text" data-i18n="verse.loading">Loading verse...</p>
           <p class="verse-reference" id="verse-reference"></p>
-          <a class="chapter-link" id="chapterLink" href="#" target="_blank" rel="noopener" hidden>Read the chapter<span class="visually-hidden"> (opens Bible Gateway in a new tab)</span></a>
+          <a class="chapter-link" id="chapterLink" href="#" target="_blank" rel="noopener" hidden><span data-i18n="verse.chapter">Read the chapter</span><span class="visually-hidden" data-i18n="verse.chapterHint"> (opens Bible Gateway in a new tab)</span></a>
         </div>
         <div class="verse-actions">
-          <button type="button" class="favorite-button read-aloud-button" id="readAloudBtn" aria-pressed="false" aria-label="Read aloud" hidden>
+          <button type="button" class="favorite-button read-aloud-button" id="readAloudBtn" aria-pressed="false" aria-label="Read aloud" data-i18n-label="action.readAloud" hidden>
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
               <path class="speaker-body" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5z" />
               <path class="speaker-wave" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
             </svg>
           </button>
-          <button type="button" class="favorite-button memorize-button" id="memorizeBtn" aria-label="Memorize this verse" aria-haspopup="dialog">
+          <button type="button" class="favorite-button memorize-button" id="memorizeBtn" aria-label="Memorize this verse" data-i18n-label="action.memorize" aria-haspopup="dialog">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
@@ -155,7 +172,7 @@
             </svg>
           </button>
           <button class="button" type="button" id="newVerseBtn">
-            <span class="button-text">New Verse</span>
+            <span class="button-text" data-i18n="action.newVerse">New Verse</span>
             <span class="spinner" aria-hidden="true"></span>
           </button>
         </div>
@@ -167,13 +184,13 @@
   <dialog class="panel" id="themeDialog" aria-labelledby="themeDialogTitle">
     <div class="panel-inner">
       <div class="panel-header">
-        <h2 class="panel-title" id="themeDialogTitle">Browse by theme</h2>
-        <button type="button" class="panel-close" aria-label="Close">
+        <h2 class="panel-title" id="themeDialogTitle" data-i18n="themePanel.heading">Browse by theme</h2>
+        <button type="button" class="panel-close" aria-label="Close" data-i18n-label="panel.close">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div class="panel-toolbar">
-        <label for="themeDialogSelect">Theme</label>
+        <label for="themeDialogSelect" data-i18n="themePanel.label">Theme</label>
         <select id="themeDialogSelect" class="panel-select"></select>
         <span class="panel-count" id="themeDialogCount"></span>
       </div>
@@ -184,43 +201,43 @@
   <dialog class="panel library" id="favoritesDialog" aria-labelledby="favoritesDialogTitle">
     <div class="panel-inner">
       <div class="panel-header">
-        <h2 class="panel-title" id="favoritesDialogTitle">Library</h2>
-        <button type="button" class="panel-close" aria-label="Close">
+        <h2 class="panel-title" id="favoritesDialogTitle" data-i18n="library.title">Library</h2>
+        <button type="button" class="panel-close" aria-label="Close" data-i18n-label="panel.close">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <div class="library-tabs" role="tablist" aria-label="Library">
-        <button type="button" role="tab" id="libraryTabFavorites" aria-controls="libraryFavorites" aria-selected="true" data-tab="favorites">Favorites</button>
-        <button type="button" role="tab" id="libraryTabHistory" aria-controls="libraryHistory" aria-selected="false" tabindex="-1" data-tab="history">History</button>
-        <button type="button" role="tab" id="libraryTabSearch" aria-controls="librarySearch" aria-selected="false" tabindex="-1" data-tab="search">Search</button>
+      <div class="library-tabs" role="tablist" aria-label="Library" data-i18n-label="library.title">
+        <button type="button" role="tab" id="libraryTabFavorites" aria-controls="libraryFavorites" aria-selected="true" data-tab="favorites" data-i18n="library.tabFavorites">Favorites</button>
+        <button type="button" role="tab" id="libraryTabHistory" aria-controls="libraryHistory" aria-selected="false" tabindex="-1" data-tab="history" data-i18n="library.tabHistory">History</button>
+        <button type="button" role="tab" id="libraryTabSearch" aria-controls="librarySearch" aria-selected="false" tabindex="-1" data-tab="search" data-i18n="library.tabSearch">Search</button>
       </div>
 
       <div class="library-panel" role="tabpanel" id="libraryFavorites" aria-labelledby="libraryTabFavorites">
         <div class="panel-toolbar library-toolbar">
           <span class="panel-count library-count" id="favoritesCount"></span>
-          <button type="button" class="library-action" data-library-export>Export</button>
-          <button type="button" class="library-action" data-library-import>Import</button>
+          <button type="button" class="library-action" data-library-export data-i18n="library.export">Export</button>
+          <button type="button" class="library-action" data-library-import data-i18n="library.import">Import</button>
           <input type="file" accept="application/json,.json" data-library-file hidden>
         </div>
         <div class="library-confirm" data-library-confirm hidden></div>
-        <p class="panel-empty" id="favoritesEmpty" hidden>No favorites yet. Tap the heart on a verse, or press <kbd>F</kbd>, to save it here.</p>
+        <p class="panel-empty" id="favoritesEmpty" data-i18n-html="favorites.emptyHtml" hidden>No favorites yet. Tap the heart on a verse, or press <kbd>F</kbd>, to save it here.</p>
         <ul class="panel-list" id="favoritesList"></ul>
       </div>
 
       <div class="library-panel" role="tabpanel" id="libraryHistory" aria-labelledby="libraryTabHistory" hidden>
         <div class="panel-toolbar library-toolbar">
           <span class="panel-count library-count" id="historySummary"></span>
-          <button type="button" class="library-action" data-history-clear>Clear history</button>
+          <button type="button" class="library-action" data-history-clear data-i18n="history.clear">Clear history</button>
         </div>
         <div class="library-confirm" data-library-confirm hidden></div>
-        <p class="panel-empty" id="historyEmpty" hidden>No history yet. Verses you read show up here, grouped by day. History stays on this device.</p>
+        <p class="panel-empty" id="historyEmpty" data-i18n="history.empty" hidden>No history yet. Verses you read show up here, grouped by day. History stays on this device.</p>
         <div class="library-scroll" id="historyList"></div>
       </div>
 
       <div class="library-panel" role="tabpanel" id="librarySearch" aria-labelledby="libraryTabSearch" hidden>
         <div class="panel-toolbar library-toolbar">
-          <label for="searchInput" class="visually-hidden">Search verses</label>
-          <input type="search" id="searchInput" class="library-search" placeholder="Words or a reference, e.g. john 3" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <label for="searchInput" class="visually-hidden" data-i18n="search.label">Search verses</label>
+          <input type="search" id="searchInput" class="library-search" placeholder="Words or a reference, e.g. john 3" data-i18n-placeholder="search.placeholder" autocomplete="off" spellcheck="false" enterkeyhint="search">
         </div>
         <p class="library-status" id="searchStatus" role="status" aria-live="polite"></p>
         <ul class="panel-list" id="searchResults"></ul>
@@ -231,38 +248,38 @@
   <dialog class="panel memorize" id="memorizeDialog" aria-labelledby="memorizeDialogTitle">
     <div class="panel-inner">
       <div class="panel-header">
-        <h2 class="panel-title" id="memorizeDialogTitle">Memorize <span class="memorize-ref" data-mem-reference></span></h2>
-        <button type="button" class="panel-close" aria-label="Close">
+        <h2 class="panel-title" id="memorizeDialogTitle"><span data-i18n="memorize.title">Memorize</span> <span class="memorize-ref" data-mem-reference></span></h2>
+        <button type="button" class="panel-close" aria-label="Close" data-i18n-label="panel.close">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div class="memorize-body">
         <fieldset class="settings-group">
-          <legend>Words hidden</legend>
+          <legend data-i18n="memorize.wordsHidden">Words hidden</legend>
           <div class="segmented">
             <label><input type="radio" name="memLevel" value="0"><span>0%</span></label>
             <label><input type="radio" name="memLevel" value="25"><span>25%</span></label>
             <label><input type="radio" name="memLevel" value="50"><span>50%</span></label>
             <label><input type="radio" name="memLevel" value="75"><span>75%</span></label>
-            <label><input type="radio" name="memLevel" value="100"><span>All</span></label>
+            <label><input type="radio" name="memLevel" value="100"><span data-i18n="memorize.all">All</span></label>
           </div>
         </fieldset>
         <div class="memorize-options">
-          <label class="memorize-check"><input type="checkbox" data-mem-hints checked> First-letter hints</label>
-          <button type="button" class="memorize-link" data-mem-reveal-all hidden>Show all</button>
+          <label class="memorize-check"><input type="checkbox" data-mem-hints checked> <span data-i18n="memorize.hints">First-letter hints</span></label>
+          <button type="button" class="memorize-link" data-mem-reveal-all data-i18n="memorize.showAll" hidden>Show all</button>
         </div>
         <p class="memorize-text" data-mem-text></p>
-        <p class="memorize-tip">Tap a hidden word to peek at it.</p>
+        <p class="memorize-tip" data-i18n="memorize.tip">Tap a hidden word to peek at it.</p>
         <div class="memorize-type">
-          <label for="memorizeInput" class="memorize-label">Type it from memory</label>
+          <label for="memorizeInput" class="memorize-label" data-i18n="memorize.typeLabel">Type it from memory</label>
           <textarea id="memorizeInput" rows="3" data-mem-input autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
           <div class="memorize-row">
-            <label class="memorize-check"><input type="checkbox" data-mem-accents checked> Ignore accents</label>
-            <button type="button" class="button memorize-check-btn" data-mem-check>Check</button>
+            <label class="memorize-check"><input type="checkbox" data-mem-accents checked> <span data-i18n="memorize.ignoreAccents">Ignore accents</span></label>
+            <button type="button" class="button memorize-check-btn" data-mem-check data-i18n="memorize.check">Check</button>
           </div>
           <div class="memorize-result" data-mem-result role="status" aria-live="polite"></div>
         </div>
-        <button type="button" class="settings-reset memorize-mark" data-mem-mark aria-pressed="false">Mark as memorized</button>
+        <button type="button" class="settings-reset memorize-mark" data-mem-mark aria-pressed="false" data-i18n="memorize.mark">Mark as memorized</button>
       </div>
     </div>
   </dialog>
@@ -270,37 +287,44 @@
   <dialog class="panel" id="settingsDialog" aria-labelledby="settingsDialogTitle">
     <div class="panel-inner">
       <div class="panel-header">
-        <h2 class="panel-title" id="settingsDialogTitle">Reading settings</h2>
-        <button type="button" class="panel-close" aria-label="Close">
+        <h2 class="panel-title" id="settingsDialogTitle" data-i18n="settings.title">Reading settings</h2>
+        <button type="button" class="panel-close" aria-label="Close" data-i18n-label="panel.close">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div class="settings-body">
-        <p class="settings-preview verse-text">The Lord is my shepherd; I shall not want.</p>
+        <p class="settings-preview verse-text" data-i18n="settings.preview">The Lord is my shepherd; I shall not want.</p>
         <fieldset class="settings-group">
-          <legend>Text size</legend>
+          <legend data-i18n="settings.textSize">Text size</legend>
           <div class="segmented">
-            <label><input type="radio" name="size" value="s"><span aria-label="Small">S</span></label>
-            <label><input type="radio" name="size" value="m"><span aria-label="Medium">M</span></label>
-            <label><input type="radio" name="size" value="l"><span aria-label="Large">L</span></label>
-            <label><input type="radio" name="size" value="xl"><span aria-label="Extra large">XL</span></label>
+            <label><input type="radio" name="size" value="s"><span aria-label="Small" data-i18n-label="settings.small">S</span></label>
+            <label><input type="radio" name="size" value="m"><span aria-label="Medium" data-i18n-label="settings.medium">M</span></label>
+            <label><input type="radio" name="size" value="l"><span aria-label="Large" data-i18n-label="settings.large">L</span></label>
+            <label><input type="radio" name="size" value="xl"><span aria-label="Extra large" data-i18n-label="settings.extraLarge">XL</span></label>
           </div>
         </fieldset>
         <fieldset class="settings-group">
-          <legend>Line spacing</legend>
+          <legend data-i18n="settings.lineSpacing">Line spacing</legend>
           <div class="segmented">
-            <label><input type="radio" name="spacing" value="normal"><span>Normal</span></label>
-            <label><input type="radio" name="spacing" value="relaxed"><span>Relaxed</span></label>
+            <label><input type="radio" name="spacing" value="normal"><span data-i18n="settings.normal">Normal</span></label>
+            <label><input type="radio" name="spacing" value="relaxed"><span data-i18n="settings.relaxed">Relaxed</span></label>
           </div>
         </fieldset>
         <fieldset class="settings-group">
-          <legend>Font</legend>
+          <legend data-i18n="settings.font">Font</legend>
           <div class="segmented">
-            <label><input type="radio" name="font" value="serif"><span class="font-sample-serif">Serif</span></label>
-            <label><input type="radio" name="font" value="sans"><span class="font-sample-sans">Sans</span></label>
+            <label><input type="radio" name="font" value="serif"><span class="font-sample-serif" data-i18n="settings.serif">Serif</span></label>
+            <label><input type="radio" name="font" value="sans"><span class="font-sample-sans" data-i18n="settings.sans">Sans</span></label>
           </div>
         </fieldset>
-        <button type="button" class="settings-reset" data-settings-reset>Reset to defaults</button>
+        <fieldset class="settings-group">
+          <legend lang="en">Language / <span lang="es">Idioma</span></legend>
+          <div class="segmented">
+            <label><input type="radio" name="uiLanguage" value="en"><span lang="en">English</span></label>
+            <label><input type="radio" name="uiLanguage" value="es"><span lang="es">Español</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="settings-reset" data-settings-reset data-i18n="settings.reset">Reset to defaults</button>
       </div>
     </div>
   </dialog>

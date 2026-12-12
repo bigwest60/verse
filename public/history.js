@@ -179,11 +179,18 @@ export function groupViewsByDate(views) {
  * @param {string} day "YYYY-MM-DD"
  * @param {string} today "YYYY-MM-DD"
  * @param {string} [locale]
+ * @param {{ today: string, yesterday: string }} [labels] words for the two
+ *   relative days, in the locale's language
  * @returns {string}
  */
-export function dayHeading(day, today, locale = "en-US") {
-	if (day === today) return "Today";
-	if (day === shiftDateKey(today, -1)) return "Yesterday";
+export function dayHeading(
+	day,
+	today,
+	locale = "en-US",
+	labels = { today: "Today", yesterday: "Yesterday" },
+) {
+	if (day === today) return labels.today;
+	if (day === shiftDateKey(today, -1)) return labels.yesterday;
 	const [, y, m, d] = KEY_RE.exec(day) || [];
 	const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
 	return date.toLocaleDateString(locale, {

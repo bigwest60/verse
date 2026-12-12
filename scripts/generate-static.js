@@ -113,20 +113,26 @@ function generateStaticSite() {
 		fail(`Could not process index.html: ${e.message}`);
 	}
 
-	// 3b. Process and inject into help.html
-	console.log(`Processing ${HELP_HTML_TEMPLATE_PATH}...`);
-	try {
-		const helpHtmlTemplate = fs.readFileSync(HELP_HTML_TEMPLATE_PATH, "utf8");
-		// Replace the specific link tag
-		const injectedHelpHtml = helpHtmlTemplate.replace(
-			'<link rel="stylesheet" href="styles.css">',
-			`<link rel="stylesheet" href="${cssFilename}">`,
-		);
+	// 3b. Process and inject into help.html and its Spanish copy help.es.html
+	for (const helpPath of [
+		HELP_HTML_TEMPLATE_PATH,
+		path.join(PUBLIC_DIR, "help.es.html"),
+	]) {
+		const helpName = path.basename(helpPath);
+		console.log(`Processing ${helpPath}...`);
+		try {
+			const helpHtmlTemplate = fs.readFileSync(helpPath, "utf8");
+			// Replace the specific link tag
+			const injectedHelpHtml = helpHtmlTemplate.replace(
+				'<link rel="stylesheet" href="styles.css">',
+				`<link rel="stylesheet" href="${cssFilename}">`,
+			);
 
-		fs.writeFileSync(path.join(DIST_DIR, "help.html"), injectedHelpHtml);
-		console.log(`  Generated dist/help.html with injected CSS asset.`);
-	} catch (e) {
-		fail(`Could not process help.html: ${e.message}`);
+			fs.writeFileSync(path.join(DIST_DIR, helpName), injectedHelpHtml);
+			console.log(`  Generated dist/${helpName} with injected CSS asset.`);
+		} catch (e) {
+			fail(`Could not process ${helpName}: ${e.message}`);
+		}
 	}
 
 	// 3c. Process and inject into embed.html (the embeddable widget; not precached)
@@ -188,6 +194,7 @@ function generateStaticSite() {
 			"./",
 			"index.html",
 			"help.html",
+			"help.es.html",
 			jsFilename,
 			cssFilename,
 			"verses.json",

@@ -375,7 +375,8 @@ body:has(dialog[open]) {
 }
 
 .panel-item[aria-current="true"] .panel-ref::after {
-	content: " · showing";
+	/* Label from i18n.js (list.showing), set by app.js on the row. */
+	content: " · " attr(data-showing);
 	font-weight: 400;
 	opacity: 0.7;
 }
@@ -1306,6 +1307,7 @@ main {
 }
 
 .library-action {
+	white-space: nowrap;
 	min-height: 36px;
 	padding: 0 0.875rem;
 	border: 1.5px solid var(--border-color);
@@ -1667,5 +1669,32 @@ main {
 	.memorize .segmented span {
 		padding: 0 2px;
 		font-size: 0.875rem;
+	}
+}
+
+/* Header too narrow for every control (longer Spanish wordmark, a long
+   translation abbreviation like RVR1909, small phones): app.js adds
+   .header-compact and the decorative wordmark makes way. */
+header.header-compact .wordmark {
+	display: none;
+}
+
+header.header-compact .translation-picker {
+	margin-right: auto;
+}
+
+@media (max-width: 640px) {
+	/* Room for longer labels ("Otro versículo") on one line. */
+	.verse-actions .button {
+		padding-left: 14px;
+		padding-right: 14px;
+		letter-spacing: 0.3px;
+		min-width: 0;
+	}
+}
+
+@media (max-width: 400px) {
+	.verse-actions .button {
+		font-size: 13px;
 	}
 }

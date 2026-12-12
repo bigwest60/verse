@@ -80,7 +80,11 @@ export function setupReadingSettings({ dialog, button, open }) {
 	applyReadingSettings(settings);
 	if (!dialog || !button) return;
 
-	const radios = () => dialog.querySelectorAll('input[type="radio"]');
+	// Only this module's groups (the dialog also holds the language radios).
+	const radios = () =>
+		[...dialog.querySelectorAll('input[type="radio"]')].filter(
+			(radio) => radio.name in DEFAULTS,
+		);
 	function sync() {
 		for (const radio of radios()) {
 			radio.checked = settings[radio.name] === radio.value;
