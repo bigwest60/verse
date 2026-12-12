@@ -1,6 +1,9 @@
+import { setupReadAloud } from "./read-aloud.js";
+import { setupReadingSettings } from "./reading-settings.js";
 import { createVerseImage } from "./share-image.js";
 import {
 	buildVerseUrl,
+	chapterUrl,
 	formatReference,
 	listFavoriteVerses,
 	listThemes,
@@ -56,6 +59,9 @@ let themeBtn;
 let themeDialog;
 let favoriteBtn;
 let favoritesDialog;
+let chapterLink;
+// Speaker button controller (stop() on verse change, page hidden, panel open).
+let readAloud = { toggle() {}, stop() {}, supported: false };
 // Saved verse ids, newest first; stored as a JSON array under "favorites".
 let favorites = [];
 
@@ -357,6 +363,7 @@ function setTranslation(key, { save = true } = {}) {
 	);
 	if (save) writeStorage("translation", currentTranslation);
 	updateTranslationControl();
+	readAloud.stop();
 	if (currentVerse) renderVerse({ animate: false });
 }
 
@@ -404,6 +411,7 @@ function showVerse(index, { history = "push" } = {}) {
 	if (!verse) return;
 	currentIndex = index;
 	currentVerse = verse;
+	readAloud.stop();
 	setThemeText(typeof verse.theme === "string" ? verse.theme : "");
 	renderVerse({ animate: true });
 	updateDayLabel();
@@ -469,6 +477,7 @@ function renderVerse({ animate }) {
 		if (token !== renderToken) return;
 		verseText.textContent = shown.text || "Error: No verse text";
 		verseReference.textContent = shown.referenceLine;
+		updateChapterLink(shown);
 		verseText.classList.remove("fade-out");
 		verseReference.classList.remove("fade-out");
 	};
@@ -492,6 +501,14 @@ function renderVerse({ animate }) {
 	setTimeout(() => {
 		if (token === renderToken) verseCard.classList.remove("loading");
 	}, config.fadeDelay + config.transitionDuration);
+}
+
+/** "Read the chapter" link: the whole chapter in the translation shown. */
+function updateChapterLink(shown) {
+	if (!chapterLink) return;
+	const url = chapterUrl(shown.reference, shown.translation);
+	chapterLink.hidden = !url;
+	if (url) chapterLink.href = url;
 }
 
 function showError(error) {
@@ -537,6 +554,7 @@ async function fetchVerse() {
  * @param {HTMLElement | null} [focusTarget]
  */
 function openPanel(dialog, focusTarget) {
+	readAloud.stop();
 	if (!dialog.open) dialog.showModal();
 	(focusTarget || dialog.querySelector(".panel-close"))?.focus();
 }
@@ -842,6 +860,7 @@ function init() {
 	themeDialog = document.getElementById("themeDialog");
 	favoriteBtn = document.getElementById("favoriteBtn");
 	favoritesDialog = document.getElementById("favoritesDialog");
+	chapterLink = document.getElementById("chapterLink");
 
 	// Verify all required elements exist
 	if (
@@ -869,6 +888,25 @@ function init() {
 		.getElementById("favoritesBtn")
 		?.addEventListener("click", openFavoritesPanel);
 	setupPanel(favoritesDialog);
+	const settingsDialog = document.getElementById("settingsDialog");
+	setupPanel(settingsDialog);
+	setupReadingSettings({
+		dialog: settingsDialog,
+		button: document.getElementById("settingsBtn"),
+		open: openPanel,
+	});
+	readAloud = setupReadAloud({
+		button: document.getElementById("readAloudBtn"),
+		getSpeech: () => {
+			if (!currentVerse) return null;
+			const shown = displayedVerse();
+			return {
+				text: shown.text,
+				reference: shown.reference,
+				lang: versesCache?.translations?.[shown.translation]?.lang || "en",
+			};
+		},
+	});
 	// Keep favorites in step with other open tabs.
 	window.addEventListener("storage", (event) => {
 		if (event.key !== "favorites" || !versesCache) return;
@@ -927,6 +965,11 @@ function init() {
 			case "F":
 				event.preventDefault();
 				toggleCurrentFavorite();
+				break;
+			case "r":
+			case "R":
+				event.preventDefault();
+				readAloud.toggle();
 				break;
 			case "?":
 			case "h":
