@@ -8,7 +8,11 @@ import {
 } from "../scripts/lib/feeds.js";
 import { verseImageSvg } from "../scripts/lib/og-image.js";
 import { addDays, loadVerseData, verseForDay } from "../scripts/lib/site.js";
-import { renderSitemap, renderVersePage } from "../scripts/lib/verse-page.js";
+import {
+	renderSitemap,
+	renderSpanishHome,
+	renderVersePage,
+} from "../scripts/lib/verse-page.js";
 import { dayOfYearIndex } from "../public/verse-logic.js";
 
 // 365 stand-in verses; text has characters that need escaping.
@@ -147,7 +151,8 @@ describe("verse pages", () => {
 
 	it("adds every verse to the sitemap", () => {
 		const out = renderSitemap("<urlset>\n</urlset>", verses);
-		expect(out.match(/<loc>/g)).toHaveLength(730);
+		expect(out.match(/<loc>/g)).toHaveLength(731);
+		expect(out).toContain("<loc>https://bigwest60.github.io/verse/es/</loc>");
 		expect(out).toContain("<loc>https://bigwest60.github.io/verse/v/book-365-1/</loc>");
 		expect(out).toContain("<loc>https://bigwest60.github.io/verse/es/v/book-365-1/</loc>");
 	});
@@ -249,6 +254,9 @@ describe("Spanish edition", () => {
 			`https://bigwest60.github.io/verse/es/v/${verse.id}/`,
 		);
 		expect(item.querySelector("guid").textContent).toBe("versiculo-diario-2026-12-11");
+		expect(feed.querySelector("channel > link").textContent).toBe(
+			"https://bigwest60.github.io/verse/es/",
+		);
 	});
 
 	it("builds a Spanish calendar with its own UIDs", () => {
@@ -261,5 +269,65 @@ describe("Spanish edition", () => {
 		expect(lines).toContain(
 			`URL:https://bigwest60.github.io/verse/es/v/${es.verses[344].id}/`,
 		);
+	});
+});
+
+describe("Spanish home page", () => {
+	const es = loadVerseData("es");
+	const verse = verseForDay(es.verses, today);
+	const html = renderSpanishHome(verse, es.abbr);
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	const meta = (sel) => doc.querySelector(sel)?.getAttribute("content");
+
+	it("previews today's Spanish verse under the Spanish brand", () => {
+		expect(doc.documentElement.getAttribute("lang")).toBe("es");
+		expect(doc.title).toBe(`Versículo de hoy: ${verse.reference} · Versículo diario`);
+		expect(meta('meta[property="og:title"]')).toBe(doc.title);
+		expect(meta('meta[property="og:locale"]')).toBe("es_ES");
+		expect(meta('meta[property="og:description"]')).toContain(verse.text);
+		expect(meta('meta[property="og:url"]')).toBe("https://bigwest60.github.io/verse/es/");
+		expect(meta('meta[property="og:image"]')).toBe(
+			`https://bigwest60.github.io/verse/es/v/${verse.id}/og.png`,
+		);
+		expect(doc.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
+			"https://bigwest60.github.io/verse/es/",
+		);
+		expect(doc.querySelector("blockquote").textContent).toBe(verse.text);
+	});
+
+	it("names the English home page as its alternate", () => {
+		const links = Object.fromEntries(
+			[...doc.querySelectorAll("link[hreflang]")].map((l) => [
+				l.getAttribute("hreflang"),
+				l.getAttribute("href"),
+			]),
+		);
+		expect(links).toEqual({
+			en: "https://bigwest60.github.io/verse/",
+			es: "https://bigwest60.github.io/verse/es/",
+			"x-default": "https://bigwest60.github.io/verse/",
+		});
+		expect(
+			doc.querySelector('link[type="application/rss+xml"]').getAttribute("href"),
+		).toBe("feed.xml");
+	});
+
+	it("redirects one level up to the app in Spanish for that visit", () => {
+		expect(html).not.toMatch(/http-equiv=["']?refresh/i);
+		expect(doc.querySelector("main a").getAttribute("href")).toBe("../?t=rvr&lang=es");
+		const script = doc.querySelector("script").textContent;
+		const redirect = (search, hash = "") => {
+			let to;
+			new Function("location", script)({
+				search,
+				hash,
+				replace: (u) => {
+					to = u;
+				},
+			});
+			return to;
+		};
+		expect(redirect("")).toBe("../?t=rvr&lang=es");
+		expect(redirect("?t=kjv", "#x")).toBe("../?t=kjv&lang=es#x");
 	});
 });

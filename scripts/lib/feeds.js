@@ -27,8 +27,7 @@ const FEEDS = {
 	es: {
 		description: "Un versículo de la Biblia cada día (Reina-Valera 1909).",
 		language: "es",
-		// No Spanish home page: the app, in Spanish, for that visit.
-		home: `${SITE_URL}?t=${EDITIONS.es.translation}&lang=es`,
+		home: `${SITE_URL}es/`,
 		guid: "versiculo-diario-",
 		uid: "verse-es-",
 		prodid: "ES",
