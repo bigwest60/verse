@@ -1,3 +1,14 @@
+import {
+	dateKey,
+	emptyHistory,
+	HISTORY_KEY,
+	parseHistory,
+	recordDay,
+	recordView,
+	streakLength,
+} from "./history.js";
+import { setupLibrary } from "./library.js";
+import { setupMemorize } from "./memorize.js";
 import { setupReadAloud } from "./read-aloud.js";
 import { setupReadingSettings } from "./reading-settings.js";
 import { createVerseImage } from "./share-image.js";
@@ -64,6 +75,11 @@ let chapterLink;
 let readAloud = { toggle() {}, stop() {}, supported: false };
 // Saved verse ids, newest first; stored as a JSON array under "favorites".
 let favorites = [];
+// Verse ids marked memorized; JSON array under "memorized".
+let memorized = [];
+// Library panel (favorites, history, search) and memorize dialog controllers.
+let library = { open() {}, refresh() {} };
+let memorize = { open() {} };
 
 // Theme handling
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -418,6 +434,7 @@ function showVerse(index, { history = "push" } = {}) {
 	document.title = `${verse.reference} · Daily Verse`;
 	themeBtn?.setAttribute("aria-label", `Browse verses about ${verse.theme}`);
 	updateFavoriteButton();
+	updateHistory((h) => recordView(h, verse.id, dateKey(new Date())));
 
 	if (history !== "none") {
 		const url = pageUrlFor(index);
@@ -597,6 +614,12 @@ function verseListItem(verse, onChoose) {
 		shown.translation === currentTranslation
 			? shown.reference
 			: `${shown.reference} · ${shown.abbr}`;
+	if (memorized.includes(verse.id)) {
+		const badge = document.createElement("span");
+		badge.className = "panel-badge";
+		badge.textContent = "Memorized";
+		ref.append(" ", badge);
+	}
 	const preview = document.createElement("span");
 	preview.className = "panel-preview";
 	preview.textContent = shown.text;
@@ -685,6 +708,12 @@ function renderFavoritesPanel() {
 	const list = document.getElementById("favoritesList");
 	const empty = document.getElementById("favoritesEmpty");
 	const verses = listFavoriteVerses(favorites, versesCache.verses);
+	const count = document.getElementById("favoritesCount");
+	if (count) {
+		count.textContent = verses.length
+			? `${verses.length} ${verses.length === 1 ? "favorite" : "favorites"}`
+			: "";
+	}
 	list.textContent = "";
 	empty.hidden = verses.length > 0;
 	list.hidden = verses.length === 0;
@@ -724,8 +753,71 @@ function removeFromFavoritesPanel(verse) {
 
 function openFavoritesPanel() {
 	if (!favoritesDialog || !versesCache) return;
-	renderFavoritesPanel();
-	openPanel(favoritesDialog);
+	library.open("favorites");
+}
+
+// Memorized verses, history and streak (history.js, memorize.js, library.js)
+
+function loadMemorized() {
+	memorized = parseFavorites(
+		readStorage("memorized"),
+		versesCache?.verses.map((v) => v.id),
+	);
+}
+
+function setMemorized(id, value) {
+	memorized = value
+		? [id, ...memorized.filter((m) => m !== id)]
+		: memorized.filter((m) => m !== id);
+	writeStorage("memorized", JSON.stringify(memorized));
+	showToast(
+		value
+			? `${currentVerse?.reference ?? "Verse"} marked as memorized`
+			: "No longer marked as memorized",
+		value ? "success" : "",
+	);
+}
+
+/** History from storage (read fresh each time, so other tabs aren't overwritten). */
+function loadHistory() {
+	return parseHistory(
+		readStorage(HISTORY_KEY),
+		versesCache?.verses.map((v) => v.id),
+	);
+}
+
+/** Apply `change` to the stored history, save it and refresh the streak. */
+function updateHistory(change) {
+	if (!versesCache) return;
+	writeStorage(HISTORY_KEY, JSON.stringify(change(loadHistory())));
+	updateStreakBadge();
+}
+
+/** "🔥 5-day streak" next to the day label, from 2 days on. */
+function updateStreakBadge() {
+	const badge = document.getElementById("streakBadge");
+	if (!badge || !versesCache) return;
+	const streak = streakLength(loadHistory().days, dateKey(new Date()));
+	badge.hidden = streak < 2;
+	badge.textContent = `🔥 ${streak}-day streak`;
+	badge.setAttribute(
+		"aria-label",
+		`${streak}-day reading streak. Open history`,
+	);
+}
+
+function libraryData() {
+	return { favorites, memorized, history: loadHistory() };
+}
+
+function setLibraryData(data) {
+	favorites = data.favorites;
+	memorized = data.memorized;
+	saveFavorites();
+	writeStorage("memorized", JSON.stringify(memorized));
+	writeStorage(HISTORY_KEY, JSON.stringify(data.history));
+	updateFavoriteButton();
+	updateStreakBadge();
 }
 
 // Functions
@@ -895,6 +987,42 @@ function init() {
 		button: document.getElementById("settingsBtn"),
 		open: openPanel,
 	});
+	library = setupLibrary({
+		dialog: favoritesDialog,
+		open: openPanel,
+		getVersesData: () => versesCache,
+		getTranslation: () => currentTranslation,
+		verseListItem,
+		choose: (i) => chooseFromPanel(favoritesDialog, i),
+		renderFavorites: renderFavoritesPanel,
+		getData: libraryData,
+		setData: setLibraryData,
+		clearHistory: () => updateHistory(() => emptyHistory()),
+		toast: showToast,
+	});
+	document
+		.getElementById("streakBadge")
+		?.addEventListener("click", () => library.open("history"));
+	const memorizeDialog = document.getElementById("memorizeDialog");
+	setupPanel(memorizeDialog);
+	memorize = setupMemorize({
+		dialog: memorizeDialog,
+		button: document.getElementById("memorizeBtn"),
+		open: openPanel,
+		getVerse: () => {
+			if (!currentVerse) return null;
+			const shown = displayedVerse();
+			return {
+				id: currentVerse.id,
+				text: shown.text,
+				reference: shown.referenceLine,
+				translation: shown.translation,
+				lang: versesCache?.translations?.[shown.translation]?.lang || "en",
+			};
+		},
+		isMemorized: (id) => memorized.includes(id),
+		setMemorized,
+	});
 	readAloud = setupReadAloud({
 		button: document.getElementById("readAloudBtn"),
 		getSpeech: () => {
@@ -909,7 +1037,16 @@ function init() {
 	});
 	// Keep favorites in step with other open tabs.
 	window.addEventListener("storage", (event) => {
-		if (event.key !== "favorites" || !versesCache) return;
+		if (!versesCache) return;
+		if (event.key === "memorized") {
+			loadMemorized();
+			library.refresh();
+		}
+		if (event.key === HISTORY_KEY) {
+			updateStreakBadge();
+			library.refresh();
+		}
+		if (event.key !== "favorites") return;
 		loadFavorites();
 		updateFavoriteButton();
 		if (favoritesDialog?.open) renderFavoritesPanel();
@@ -971,6 +1108,15 @@ function init() {
 				event.preventDefault();
 				readAloud.toggle();
 				break;
+			case "m":
+			case "M":
+				event.preventDefault();
+				memorize.open();
+				break;
+			case "/":
+				event.preventDefault();
+				if (versesCache) library.open("search");
+				break;
 			case "?":
 			case "h":
 			case "H":
@@ -1016,6 +1162,8 @@ async function start() {
 	}
 	setupTranslationPicker();
 	loadFavorites();
+	loadMemorized();
+	updateHistory((h) => recordDay(h, dateKey(new Date())));
 	showVerseFromLocation({ history: "replace" });
 }
 
@@ -1051,8 +1199,10 @@ function showToast(message, type = "", duration = 3000) {
 	if (!container) {
 		container = document.createElement("div");
 		container.id = "toast-container";
-		document.body.appendChild(container);
 	}
+	// Inside an open modal <dialog> (the top layer), else it shows behind it.
+	const host = document.querySelector("dialog[open]") || document.body;
+	if (container.parentNode !== host) host.appendChild(container);
 
 	// Create toast element
 	const toast = document.createElement("div");
@@ -1081,7 +1231,7 @@ function showToast(message, type = "", duration = 3000) {
 				container.removeChild(toast);
 				// Optional: Remove container if it's empty
 				if (container.children.length === 0) {
-					document.body.removeChild(container);
+					container.remove();
 				}
 			}
 		});

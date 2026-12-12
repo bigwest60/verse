@@ -1219,3 +1219,453 @@ html[data-reading-font="sans"] {
 main {
 	padding-block: 4.75rem;
 }
+
+/* Streak badge next to "Verse of the day" (shown from a 2-day streak) */
+.verse-day {
+	flex-wrap: wrap;
+	gap: 0 var(--spacing-sm);
+}
+
+.streak-badge {
+	min-height: 32px;
+	padding: 0 0.625rem;
+	border: 1.5px solid transparent;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.streak-badge:hover {
+	border-color: var(--border-color);
+	background: color-mix(in srgb, var(--text-color) 6%, transparent);
+}
+
+/* Library: favorites, history and search in one panel */
+.library {
+	height: min(640px, calc(100dvh - 2rem));
+}
+
+.library .panel-inner {
+	height: 100%;
+}
+
+.library-tabs {
+	display: flex;
+	gap: var(--spacing-xs);
+	padding: 0 var(--spacing-md);
+	border-bottom: 1px solid var(--border-color);
+}
+
+.library-tabs [role="tab"] {
+	flex: 1;
+	min-height: 44px;
+	padding: 0 var(--spacing-sm);
+	border: none;
+	border-bottom: 3px solid transparent;
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-weight: 600;
+	opacity: 0.7;
+	cursor: pointer;
+}
+
+.library-tabs [role="tab"]:hover {
+	opacity: 1;
+}
+
+.library-tabs [role="tab"][aria-selected="true"] {
+	border-bottom-color: currentColor;
+	opacity: 1;
+}
+
+.library-panel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.library-panel[hidden] {
+	display: none;
+}
+
+.library-toolbar {
+	padding-top: var(--spacing-sm);
+	padding-bottom: var(--spacing-sm);
+	min-height: 52px;
+	box-sizing: border-box;
+}
+
+.library-count {
+	margin-left: 0;
+	margin-right: auto;
+}
+
+.library-action {
+	min-height: 36px;
+	padding: 0 0.875rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.library-action:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
+.library-action:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.library-primary {
+	border-color: var(--button-background);
+	background: var(--button-background);
+	color: var(--button-text);
+}
+
+.library-primary:hover:not(:disabled) {
+	background: var(--button-hover);
+}
+
+.library-danger {
+	border-color: color-mix(in srgb, #c53030 60%, transparent);
+	color: #c53030;
+}
+
+[data-theme="dark"] .library-danger {
+	color: #fc8181;
+}
+
+.library-confirm {
+	padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-md);
+	border-bottom: 1px solid var(--border-color);
+	background: color-mix(in srgb, var(--text-color) 5%, transparent);
+	font-size: 0.9375rem;
+}
+
+.library-confirm[hidden] {
+	display: none;
+}
+
+.library-confirm p {
+	margin: 0 0 var(--spacing-sm);
+	line-height: 1.4;
+}
+
+.library-confirm-buttons {
+	display: flex;
+	gap: var(--spacing-sm);
+}
+
+.library-panel .panel-empty {
+	border-top: 0;
+}
+
+.library-panel .panel-list,
+.library-scroll {
+	flex: 1;
+	min-height: 0;
+}
+
+.library-scroll {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-bottom: var(--spacing-sm);
+}
+
+.library-scroll[hidden] {
+	display: none;
+}
+
+.library-scroll .panel-list {
+	overflow: visible;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+.history-day {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 0;
+	padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-xs);
+	background: var(--card-background);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.85;
+}
+
+[data-theme="dark"] .history-day {
+	background: #1f2533;
+}
+
+.library-search {
+	flex: 1;
+	min-width: 0;
+	min-height: 40px;
+	padding: 0 0.75rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+	font-size: 1rem;
+}
+
+.library-search::placeholder {
+	color: var(--text-color);
+	opacity: 0.55;
+}
+
+.library-status {
+	margin: 0;
+	padding: var(--spacing-sm) var(--spacing-lg) 0;
+	font-size: 0.875rem;
+	opacity: 0.75;
+}
+
+.library-status:empty {
+	display: none;
+}
+
+/* Search results show the whole verse with the matching words marked */
+.panel-preview-full {
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+
+.panel-preview mark {
+	padding: 0 1px;
+	border-radius: 2px;
+	background: color-mix(in srgb, #f6c344 55%, transparent);
+	color: inherit;
+}
+
+.panel-badge {
+	display: inline-block;
+	margin-left: 0.25rem;
+	padding: 1px 6px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	vertical-align: 1px;
+	opacity: 0.75;
+}
+
+/* Memorize dialog */
+.memorize-ref {
+	font-weight: 500;
+	opacity: 0.75;
+}
+
+.memorize-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-md);
+	padding: 0 var(--spacing-lg) var(--spacing-lg);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.memorize-options,
+.memorize-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-sm);
+	flex-wrap: wrap;
+}
+
+.memorize-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	font-size: 0.9375rem;
+	cursor: pointer;
+}
+
+.memorize-check input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--button-background);
+}
+
+.memorize-link {
+	min-height: 44px;
+	padding: 0 var(--spacing-sm);
+	border: none;
+	background: none;
+	color: var(--text-color);
+	font: inherit;
+	font-size: 0.9375rem;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.memorize-link[hidden] {
+	display: none;
+}
+
+.memorize-text {
+	margin: 0;
+	padding: var(--spacing-md);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	font-family: var(--reading-font, var(--font-verse));
+	font-size: 1.25rem;
+	line-height: 1.9;
+	overflow-wrap: break-word;
+}
+
+.mem-word {
+	border-radius: 4px;
+}
+
+.mem-revealed {
+	background: color-mix(in srgb, #f6c344 40%, transparent);
+}
+
+.mem-hidden {
+	display: inline-block;
+	min-width: 1.5em;
+	padding: 0 0.15em;
+	border: none;
+	border-bottom: 2px solid currentColor;
+	border-radius: 4px 4px 0 0;
+	background: color-mix(in srgb, var(--text-color) 9%, transparent);
+	color: inherit;
+	font: inherit;
+	line-height: 1.35;
+	letter-spacing: 0.05em;
+	white-space: pre;
+	opacity: 0.8;
+	cursor: pointer;
+}
+
+.mem-hidden:hover {
+	background: color-mix(in srgb, var(--text-color) 16%, transparent);
+	opacity: 1;
+}
+
+.memorize-tip {
+	margin: calc(-1 * var(--spacing-sm)) 0 0;
+	font-size: 0.8125rem;
+	opacity: 0.7;
+}
+
+.memorize-type {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-sm);
+}
+
+.memorize-label {
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.memorize-type textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.625rem 0.75rem;
+	border: 1.5px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: transparent;
+	color: var(--text-color);
+	font-family: var(--reading-font, var(--font-verse));
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.memorize-check-btn {
+	min-width: 0;
+	padding: 10px 22px;
+}
+
+.memorize-result:empty {
+	display: none;
+}
+
+.memorize-result p {
+	margin: 0 0 var(--spacing-xs);
+	line-height: 1.6;
+}
+
+.mem-summary {
+	font-weight: 700;
+}
+
+.mem-diff {
+	font-family: var(--reading-font, var(--font-verse));
+	font-size: 1.0625rem;
+}
+
+.mem-wrong,
+.mem-missing {
+	padding: 0 2px;
+	border-radius: 3px;
+	color: inherit;
+}
+
+.mem-wrong {
+	background: color-mix(in srgb, #e53e3e 28%, transparent);
+	text-decoration: underline wavy color-mix(in srgb, #e53e3e 80%, transparent);
+}
+
+.mem-missing {
+	background: transparent;
+	outline: 1.5px dashed color-mix(in srgb, #e53e3e 70%, transparent);
+	opacity: 0.85;
+}
+
+.mem-extra {
+	font-size: 0.875rem;
+	opacity: 0.8;
+}
+
+.memorize-mark[aria-pressed="true"] {
+	border-color: color-mix(in srgb, #38a169 60%, transparent);
+	color: #2f855a;
+}
+
+[data-theme="dark"] .memorize-mark[aria-pressed="true"] {
+	color: #68d391;
+}
+
+@media (max-width: 640px) {
+	.verse-actions {
+		gap: 6px;
+	}
+
+	.memorize-body {
+		padding: 0 var(--spacing-md) var(--spacing-md);
+	}
+
+	.memorize-text {
+		font-size: 1.125rem;
+	}
+
+	.memorize .segmented span {
+		padding: 0 2px;
+		font-size: 0.875rem;
+	}
+}
