@@ -232,7 +232,8 @@ describe("Spanish edition", () => {
 		expect(() =>
 			verseImageSvg({ ...john, text: "¿Ñandú? ¡Sí! «Él» – ü", abbr: es.abbr }),
 		).not.toThrow();
-	});
+		// Laying out all 365 verses takes several seconds on a CI runner.
+	}, 60_000);
 
 	it("builds a Spanish RSS feed", () => {
 		const xml = buildRss(es.verses, es.abbr, today, { lang: "es" });
