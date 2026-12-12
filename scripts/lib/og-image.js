@@ -125,7 +125,7 @@ export function verseImageSvg({ reference, text, theme, abbr }) {
 		.join("");
 
 	const label = (theme || "").toUpperCase();
-	const markD = textPath("DAILY VERSE", MARGIN, 78, 24, { tracking: 5 });
+	const markD = textPath("DAILY VERSE", MARGIN + 60, 78, 24, { tracking: 5 });
 	const themeD = label
 		? textPath(label, WIDTH - MARGIN, 78, 20, { tracking: 4, anchor: "end" })
 		: "";
@@ -133,7 +133,9 @@ export function verseImageSvg({ reference, text, theme, abbr }) {
 	const siteD = textPath("bigwest60.github.io/verse", WIDTH - MARGIN, 574, 22, {
 		anchor: "end",
 	});
-	const quoteD = textPath("“", 40, 330, 340);
+	// Small opening-quote mark in the header, left of the wordmark: nothing in the
+	// text block can run into it.
+	const quoteD = textPath("\u201C", MARGIN - 6, 150, 128);
 
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
 <defs>
@@ -142,10 +144,10 @@ export function verseImageSvg({ reference, text, theme, abbr }) {
 </defs>
 <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>
 <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#glow)"/>
-<path d="${quoteD}" fill="${INK}" fill-opacity="0.07"/>
+<path d="${quoteD}" fill="${MUTED}" fill-opacity="0.6"/>
 <path d="${markD}" fill="${MUTED}"/>
 <path d="${themeD}" fill="${MUTED}" fill-opacity="0.8"/>
-<rect x="${MARGIN}" y="100" width="64" height="3" rx="1.5" fill="${MUTED}" fill-opacity="0.45"/>
+<rect x="${MARGIN}" y="106" width="64" height="3" rx="1.5" fill="${MUTED}" fill-opacity="0.45"/>
 <path d="${verseD}" fill="${INK}"/>
 <rect x="${MARGIN}" y="520" width="${TEXT_WIDTH}" height="2" fill="${MUTED}" fill-opacity="0.25"/>
 <path d="${referenceD}" fill="${INK}"/>

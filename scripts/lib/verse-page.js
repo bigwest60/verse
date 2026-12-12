@@ -47,7 +47,6 @@ export function renderVersePage(verse, abbr) {
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
 <meta name="twitter:image:alt" content="${esc(imageAlt)}">
-<meta http-equiv="refresh" content="0;url=${esc(target)}">
 <script>
 (function () {
   var t = new URLSearchParams(location.search).get("t");
@@ -68,6 +67,7 @@ a{color:#2b6cb0}
 <blockquote>${esc(text)}</blockquote>
 <p><strong>${esc(reference)}</strong> · ${esc(abbr)}</p>
 <p><a href="${esc(target)}">Open this verse in Daily Verse</a></p>
+<noscript><p>JavaScript is off: use the link above to open the app.</p></noscript>
 </main>
 </body>
 </html>

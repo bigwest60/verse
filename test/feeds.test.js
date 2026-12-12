@@ -137,7 +137,9 @@ describe("verse pages", () => {
 	});
 
 	it("redirects to the app with the verse, the translation and the hash", () => {
-		expect(html).toContain('content="0;url=../../?v=book-1-1"');
+		// No meta refresh: crawlers that follow it would scrape the app's generic tags.
+		expect(html).not.toMatch(/http-equiv=["']?refresh/i);
+		expect(html).toContain('<a href="../../?v=book-1-1">');
 		expect(html).toContain('location.replace("../../?v=book-1-1"');
 		expect(html).toContain("<blockquote>");
 	});
