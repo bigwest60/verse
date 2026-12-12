@@ -138,8 +138,9 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
         </svg>
       </button>
-      <a href="help.html" class="help-button" aria-label="Help" data-i18n-label="header.help">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <a href="help.html" class="help-button">
+        <span class="visually-hidden" data-i18n="header.help">Help</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z" />
         </svg>
       </a>
@@ -160,7 +161,7 @@
           <p class="verse-text" id="verse-text" data-i18n="verse.loading">Loading verse...</p>
           <p class="verse-reference" id="verse-reference"></p>
           <div class="verse-links">
-            <a class="chapter-link" id="chapterLink" href="#" target="_blank" rel="noopener" hidden><span data-i18n="verse.chapter">Read the chapter</span><span class="visually-hidden" data-i18n="verse.chapterHint"> (opens Bible Gateway in a new tab)</span></a>
+            <a class="chapter-link" id="chapterLink" href="https://www.biblegateway.com/" target="_blank" rel="noopener" hidden><span data-i18n="verse.chapter">Read the chapter</span><span class="visually-hidden" data-i18n="verse.chapterHint"> (opens Bible Gateway in a new tab)</span></a>
             <button type="button" class="compare-button" id="compareBtn" aria-haspopup="dialog" data-i18n="compare.button" hidden>Compare translations</button>
           </div>
         </div>
@@ -307,10 +308,10 @@
         <fieldset class="settings-group">
           <legend data-i18n="settings.textSize">Text size</legend>
           <div class="segmented">
-            <label><input type="radio" name="size" value="s"><span aria-label="Small" data-i18n-label="settings.small">S</span></label>
-            <label><input type="radio" name="size" value="m"><span aria-label="Medium" data-i18n-label="settings.medium">M</span></label>
-            <label><input type="radio" name="size" value="l"><span aria-label="Large" data-i18n-label="settings.large">L</span></label>
-            <label><input type="radio" name="size" value="xl"><span aria-label="Extra large" data-i18n-label="settings.extraLarge">XL</span></label>
+            <label><input type="radio" name="size" value="s" aria-label="Small" data-i18n-label="settings.small"><span aria-hidden="true">S</span></label>
+            <label><input type="radio" name="size" value="m" aria-label="Medium" data-i18n-label="settings.medium"><span aria-hidden="true">M</span></label>
+            <label><input type="radio" name="size" value="l" aria-label="Large" data-i18n-label="settings.large"><span aria-hidden="true">L</span></label>
+            <label><input type="radio" name="size" value="xl" aria-label="Extra large" data-i18n-label="settings.extraLarge"><span aria-hidden="true">XL</span></label>
           </div>
         </fieldset>
         <fieldset class="settings-group">
