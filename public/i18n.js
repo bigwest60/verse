@@ -288,6 +288,22 @@ function buildMessages() {
 		"settings.sans": "Sans",
 		"settings.reset": "Reset to defaults",
 
+		"compare.button": "Compare translations",
+		"compare.title": "Compare translations",
+		"compare.selected": "Selected",
+		"compare.use": "Use this translation",
+		"compare.useAria": "Use this translation: {abbr}",
+		"compare.copy": "Copy",
+		"compare.copyAria": "Copy: {abbr}",
+		"compare.unavailable": "Not available in {abbr} for this verse",
+		"compare.showDiff": "Show differences",
+		"compare.diffHint": "Highlighted words differ from {abbr}.",
+		"compare.diffNeedsEnglish":
+			"Differences need an English translation selected.",
+		"compare.diffNoBase": "{abbr} has no text for this verse to compare with.",
+		"compare.diffEnglishOnly":
+			"Differences are only shown between English translations.",
+
 		...prefixed("themeName.", THEMES_EN),
 	},
 
@@ -473,6 +489,23 @@ function buildMessages() {
 		"settings.serif": "Serif",
 		"settings.sans": "Sans",
 		"settings.reset": "Restablecer ajustes",
+
+		"compare.button": "Comparar traducciones",
+		"compare.title": "Comparar traducciones",
+		"compare.selected": "Seleccionada",
+		"compare.use": "Usar esta traducción",
+		"compare.useAria": "Usar esta traducción: {abbr}",
+		"compare.copy": "Copiar",
+		"compare.copyAria": "Copiar: {abbr}",
+		"compare.unavailable": "No disponible en {abbr} para este versículo",
+		"compare.showDiff": "Mostrar diferencias",
+		"compare.diffHint": "Las palabras resaltadas difieren de {abbr}.",
+		"compare.diffNeedsEnglish":
+			"Para ver diferencias, elige una traducción en inglés.",
+		"compare.diffNoBase":
+			"{abbr} no tiene texto de este versículo para comparar.",
+		"compare.diffEnglishOnly":
+			"Las diferencias solo se muestran entre traducciones en inglés.",
 
 		...prefixed("themeName.", THEMES_ES),
 	},
