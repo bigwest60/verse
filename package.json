@@ -28,10 +28,14 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
+		"test:e2e": "playwright test",
+		"test:all": "npm test && npm run build && npm run static && npm run test:e2e",
 		"build:static": "npm run build && npm run static"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@biomejs/biome": "^2.4.12",
+		"@playwright/test": "^1.66.0",
 		"@vitest/coverage-v8": "^4.1.4",
 		"autoprefixer": "^10.4.21",
 		"cssnano": "^7.0.6",
@@ -51,7 +55,9 @@
 			"public/app.js!",
 			"public/embed.js!",
 			"vitest.config.js",
-			"test/**/*.test.js"
+			"test/**/*.test.js",
+			"tests/e2e/**/*.spec.js",
+			"playwright.config.js"
 		],
 		"project": [
 			"src/**/*.js",

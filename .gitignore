@@ -41,3 +41,8 @@ Thumbs.db
 # Raw Bible API responses cached by scripts/build-verses.mjs
 scripts/.verse-cache/
 .cache/
+
+# Playwright end-to-end test output
+playwright-report/
+test-results/
+blob-report/
