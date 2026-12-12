@@ -39,3 +39,4 @@ Thumbs.db
 
 # Raw Bible API responses cached by scripts/build-verses.mjs
 scripts/.verse-cache/
+.cache/
