@@ -57,4 +57,15 @@ describe("service worker offline share pages", () => {
 			"https://example.com/verse/?v=john-3-16&t=rvr&lang=es",
 		);
 	});
+
+	it("sends the Spanish home page to the app in Spanish", async () => {
+		for (const path of ["es", "es/", "es/index.html"]) {
+			expect(await navigateOffline(`https://example.com/verse/${path}`)).toBe(
+				"https://example.com/verse/?t=rvr&lang=es",
+			);
+		}
+		expect(await navigateOffline("https://example.com/verse/es/?t=kjv")).toBe(
+			"https://example.com/verse/?t=kjv&lang=es",
+		);
+	});
 });

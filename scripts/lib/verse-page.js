@@ -1,8 +1,10 @@
 // HTML for a verse's share page (dist/v/<id>/index.html, and the Spanish
-// dist/es/v/<id>/index.html), plus the sitemap and the home page's tags.
+// dist/es/v/<id>/index.html), the Spanish home page (dist/es/index.html),
+// plus the sitemap and the home page's tags.
 import {
 	EDITIONS,
 	escapeXml,
+	homeUrl,
 	SITE_URL,
 	verseImageUrl,
 	verseUrl,
@@ -63,25 +65,100 @@ function redirectScript(id, lang) {
  */
 export function renderVersePage(verse, abbr, lang = "en") {
 	const { id, reference, text } = verse;
-	const { brand, translation, ogLocale } = EDITIONS[lang];
-	const { up, ogLocaleAlternate, open, noscript } = PAGE[lang];
-	const title = `${reference} · ${brand}`;
-	const description = verseDescription(verse, abbr);
-	const url = verseUrl(id, lang);
-	const image = verseImageUrl(id, lang);
-	const imageAlt = `${reference} (${abbr}) — ${text}`;
+	const { brand, translation } = EDITIONS[lang];
+	const { up, open, noscript } = PAGE[lang];
 	const target =
 		lang === "en"
 			? `${up}?v=${id}`
 			: `${up}?v=${id}&t=${translation}&lang=${lang}`;
-	// The English page says nothing about og:locale (en_US is the default).
+	return pageShell({
+		lang,
+		up,
+		title: `${reference} · ${brand}`,
+		description: verseDescription(verse, abbr),
+		url: verseUrl(id, lang),
+		image: verseImageUrl(id, lang),
+		imageAlt: `${reference} (${abbr}) — ${text}`,
+		alternates: alternates(id),
+		script: redirectScript(id, lang),
+		body: `<blockquote>${esc(text)}</blockquote>
+<p><strong>${esc(reference)}</strong> · ${esc(abbr)}</p>
+<p><a href="${esc(target)}">${esc(open)}</a></p>
+<noscript><p>${esc(noscript)}</p></noscript>`,
+	});
+}
+
+/** The two home pages, by language; "x-default" is the English one. */
+const homeAlternates = () => [
+	["en", homeUrl("en")],
+	["es", homeUrl("es")],
+	["x-default", homeUrl("en")],
+];
+
+/**
+ * The Spanish home page (dist/es/index.html): today's verse in RVR with Spanish
+ * title, description and preview image for crawlers and link previews, links to
+ * the Spanish feed and calendar, and a redirect into the app in Spanish for that
+ * visit (like the Spanish share pages). `?t=` and the #hash are passed through.
+ * @param {{ id: string, reference: string, text: string }} verse today's, in Spanish
+ * @param {string} abbr
+ */
+export function renderSpanishHome(verse, abbr) {
+	const { id, reference, text } = verse;
+	const { brand, translation } = EDITIONS.es;
+	const up = "../";
+	const target = `${up}?t=${translation}&lang=es`;
+	return pageShell({
+		lang: "es",
+		up,
+		title: `Versículo de hoy: ${reference} · ${brand}`,
+		description: verseDescription(verse, abbr),
+		url: homeUrl("es"),
+		image: verseImageUrl(id, "es"),
+		imageAlt: `${reference} (${abbr}) — ${text}`,
+		alternates: homeAlternates(),
+		extraHead: `<link rel="alternate" type="application/rss+xml" title="${esc(brand)}" href="feed.xml">`,
+		script: `  var t = new URLSearchParams(location.search).get("t") || "${translation}";
+  location.replace("${up}?t=" + encodeURIComponent(t) + "&lang=es" + location.hash);`,
+		body: `<h1>${esc(brand)}</h1>
+<p>Un versículo de la Biblia cada día.</p>
+<blockquote>${esc(text)}</blockquote>
+<p><strong>${esc(reference)}</strong> · ${esc(abbr)}</p>
+<p><a href="${esc(target)}">Abrir ${esc(brand)}</a></p>
+<p><a href="feed.xml">RSS</a> · <a href="verse.ics">Calendario</a> · <a href="${up}">English</a></p>
+<noscript><p>${esc(PAGE.es.noscript)}</p></noscript>`,
+	});
+}
+
+/**
+ * A tiny crawler-facing page: head tags (canonical, hreflang, og:, twitter:),
+ * a redirect script, and `body` (already-escaped HTML) for people without
+ * JavaScript. Every URL is relative (via `up`) except the absolute ones
+ * crawlers need.
+ */
+function pageShell({
+	lang,
+	up,
+	title,
+	description,
+	url,
+	image,
+	imageAlt,
+	alternates: links,
+	extraHead = "",
+	script,
+	body,
+}) {
+	const { brand, ogLocale } = EDITIONS[lang];
+	const { ogLocaleAlternate } = PAGE[lang];
+	// English pages say nothing about og:locale (en_US is the default).
 	const locale =
 		lang === "en"
 			? ""
 			: `<meta property="og:locale" content="${ogLocale}">
 <meta property="og:locale:alternate" content="${ogLocaleAlternate}">
 `;
-	const hreflang = alternates(id)
+	const hreflang = links
 		.map(
 			([code, href]) =>
 				`<link rel="alternate" hreflang="${code}" href="${esc(href)}">`,
@@ -96,7 +173,7 @@ export function renderVersePage(verse, abbr, lang = "en") {
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
 ${hreflang}
-<link rel="icon" type="image/png" sizes="192x192" href="${up}icon-192.png">
+${extraHead ? `${extraHead}\n` : ""}<link rel="icon" type="image/png" sizes="192x192" href="${up}icon-192.png">
 <meta name="theme-color" content="#4a5568">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(brand)}">
@@ -115,12 +192,13 @@ ${locale}<meta property="og:url" content="${esc(url)}">
 <meta name="twitter:image:alt" content="${esc(imageAlt)}">
 <script>
 (function () {
-${redirectScript(id, lang)}
+${script}
 })();
 </script>
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;font-family:Georgia,"Times New Roman",serif;background:#f7fafc;color:#1a202c}
 main{max-width:34rem}
+h1{font-size:1.1rem;font-weight:normal;letter-spacing:.04em;margin:0 0 1rem}
 blockquote{margin:0 0 1rem;font-size:1.35rem;line-height:1.5}
 p{margin:.25rem 0}
 a{color:#2b6cb0}
@@ -129,10 +207,7 @@ a{color:#2b6cb0}
 </head>
 <body>
 <main>
-<blockquote>${esc(text)}</blockquote>
-<p><strong>${esc(reference)}</strong> · ${esc(abbr)}</p>
-<p><a href="${esc(target)}">${esc(open)}</a></p>
-<noscript><p>${esc(noscript)}</p></noscript>
+${body}
 </main>
 </body>
 </html>
@@ -161,9 +236,16 @@ export function renderSitemap(baseSitemapXml, verses) {
 	if (!baseSitemapXml.includes("</urlset>")) {
 		throw new Error("public/sitemap.xml has no </urlset>");
 	}
+	const homeLinks = homeAlternates()
+		.map(
+			([code, href]) =>
+				`    <xhtml:link rel="alternate" hreflang="${code}" href="${esc(href)}"/>\n`,
+		)
+		.join("");
+	const spanishHome = `  <url>\n    <loc>${esc(homeUrl("es"))}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n${homeLinks}  </url>\n`;
 	return baseSitemapXml
 		.replace(/<urlset\b/, '<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml"')
-		.replace("</urlset>", () => `${entries}</urlset>`);
+		.replace("</urlset>", () => `${spanishHome}${entries}</urlset>`);
 }
 
 /**
