@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild every day so the home page preview, feed and calendar roll over to
+  # the new verse of the day (UTC).
+  schedule:
+    - cron: "0 5 * * *"
 
 permissions:
   contents: read
@@ -39,6 +43,13 @@ jobs:
       - run: npm run lint
 
       - run: npm run build
+
+      # Verse preview images are cached by content hash, so only changed verses re-render
+      - uses: actions/cache@v4
+        with:
+          path: .cache/og
+          key: og-${{ hashFiles('scripts/lib/og-image.js', 'assets/fonts/*', 'public/verses.json', 'public/theme-colors.js') }}
+          restore-keys: og-
 
       - run: npm run static
 
