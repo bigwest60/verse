@@ -100,6 +100,8 @@ function setLanguage(lang) {
 	document.documentElement.lang = lang;
 	document.title = translate(lang, "brand");
 	$("link").textContent = translate(lang, "brand");
+	// Named so the landmark stays distinguishable from a host page's <main>.
+	root.setAttribute("aria-label", translate(lang, "brand"));
 }
 
 setLanguage(earlyLang());
