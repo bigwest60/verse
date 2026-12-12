@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ayuda de Versículo diario: funciones, atajos de teclado y cómo instalarlo.">
+    <title>Versículo diario - Ayuda</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://bigwest60.github.io/verse/help.es.html" />
+    <link rel="alternate" hreflang="en" href="https://bigwest60.github.io/verse/help.html">
+    <link rel="alternate" hreflang="es" href="https://bigwest60.github.io/verse/help.es.html">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_419">
+    <meta property="og:url" content="https://bigwest60.github.io/verse/help.es.html">
+    <meta property="og:title" content="Versículo diario - Ayuda">
+    <meta property="og:description" content="Ayuda de Versículo diario: funciones, atajos de teclado y cómo instalarlo.">
+    <meta property="og:image" content="https://bigwest60.github.io/verse/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Versículo diario: un versículo bíblico nuevo con un fondo hermoso">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://bigwest60.github.io/verse/help.es.html">
+    <meta property="twitter:title" content="Versículo diario - Ayuda">
+    <meta property="twitter:description" content="Ayuda de Versículo diario: funciones, atajos de teclado y cómo instalarlo.">
+    <meta property="twitter:image" content="https://bigwest60.github.io/verse/og-image.png">
+    <meta property="twitter:image:alt" content="Versículo diario: un versículo bíblico nuevo con un fondo hermoso">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Versículo diario - Ayuda",
+      "description": "Ayuda de Versículo diario: funciones, atajos de teclado y cómo instalarlo.",
+      "url": "https://bigwest60.github.io/verse/help.es.html"
+    }
+    </script>
+
+    <style>
+        /* Skip navigation */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            background: var(--button-background, #4a5568);
+            color: var(--button-text, #ffffff);
+            padding: 0.5rem 1rem;
+            z-index: 100;
+            border-radius: 4px;
+            transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        .help-container {
+            /* Full width up to 800px; without it the wide <pre> snippets
+               stretch the card past a phone's screen. */
+            width: 100%;
+            box-sizing: border-box;
+            max-width: 800px;
+            margin: 40px auto; /* Add top/bottom margin */
+            padding: var(--spacing-lg) var(--spacing-xl); /* Use variables */
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            position: relative;
+            z-index: 4;
+            background: var(--card-background);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+        }
+
+        .help-section {
+            margin-bottom: 40px;
+            color: var(--text-color);
+        }
+
+        .help-section h2 {
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 12px;
+            align-items: center; /* Vertically align kbd and text */
+            margin-bottom: 24px;
+            color: var(--text-color);
+        }
+
+        .help-section pre {
+            overflow-x: auto;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(128, 128, 128, 0.12);
+            font-size: 0.85em;
+            line-height: 1.45;
+        }
+
+        .shortcut-grid > div {
+            color: var(--text-color);
+        }
+        
+        /* Styles for KBD element */
+        kbd {
+            font-family: monospace;
+            font-size: 0.9em;
+            background-color: var(--kbd-bg, #f7fafc); /* Default light kbd bg */
+            color: var(--kbd-color, #2d3748); /* Default light kbd text */
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--kbd-border, #d1d5db); /* Default light kbd border */
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            font-weight: 500;
+            white-space: nowrap;
+            /* Center text */
+            display: inline-flex; 
+            align-items: center;
+            justify-content: center;
+            text-align: center; 
+            min-width: 1.5em; /* Ensure minimum width for single chars */
+        }
+        
+        /* Dark mode KBD override */
+        [data-theme="dark"] kbd {
+            --kbd-bg: #4a5568; /* Darker background */
+            --kbd-color: #e2e8f0; /* Lighter text */
+            --kbd-border: #718096; /* Visible border */
+        }
+
+        .platform-instructions {
+            margin-bottom: 24px;
+        }
+
+        .platform-instructions h3 {
+            color: var(--text-color);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .platform-instructions ol {
+            padding-left: 24px;
+            color: var(--text-color);
+        }
+
+        .platform-instructions li {
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .help-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .help-nav .back-button {
+            margin-bottom: 0;
+        }
+
+        .help-lang {
+            color: var(--text-color);
+            font-weight: 500;
+            text-underline-offset: 3px;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: var(--button-background);
+            color: var(--button-text);
+            text-decoration: none;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            transition: background-color 0.2s ease;
+            font-weight: 500;
+        }
+
+        .back-button:hover {
+            background-color: var(--button-hover);
+        }
+
+        html {
+            background-color: var(--background-color);
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .help-section ul {
+            padding-left: 24px;
+            list-style: disc; /* Add standard bullets */
+        }
+
+        .help-section ul li {
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .app-container {
+            padding: 20px;
+        }
+
+        /* Focus-visible for help page */
+        :focus-visible {
+            outline: 2px solid var(--focus-outline-color);
+            outline-offset: 2px;
+        }
+
+        .back-button:focus-visible {
+            outline-offset: 4px;
+        }
+
+        /* Responsive for help page */
+        @media (max-width: 640px) {
+            .help-container {
+                margin: var(--spacing-md) auto;
+                padding: var(--spacing-md);
+            }
+
+            .help-section h2 {
+                font-size: 1.25rem;
+            }
+
+            .shortcut-grid {
+                gap: 8px;
+            }
+
+            kbd {
+                font-size: 0.85em;
+                padding: 3px 6px;
+            }
+        }
+
+        /* Reduced motion for help page */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms;
+                animation-iteration-count: 1;
+                transition-duration: 0.01ms;
+            }
+        }
+
+        /* High contrast for help page */
+        @media (prefers-contrast: high) {
+            .help-container {
+                border-width: 2px;
+            }
+
+            .help-section h2 {
+                border-bottom-width: 3px;
+            }
+
+            kbd {
+                border-width: 2px;
+            }
+        }
+        
+    </style>
+    <script>
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        // Initialize theme from localStorage or system preference
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+        // Listen for theme changes in localStorage
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'theme') {
+                setTheme(e.newValue || 'light');
+            }
+        });
+
+        // Force theme check on load
+        window.addEventListener('load', () => {
+            const currentTheme = localStorage.getItem('theme');
+            const sysPref = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            setTheme(currentTheme || (sysPref ? 'dark' : 'light'));
+        });
+    </script>
+    <script>
+        // Same rule as i18n.js resolveLanguage: the saved interface language,
+        // else the first English or Spanish browser language, else English.
+        (function () {
+            var l = null;
+            var langs = navigator.languages || [navigator.language || ""];
+            var i;
+            try {
+              l = localStorage.getItem("uiLanguage");
+            } catch (e) {}
+            if (l !== "en" && l !== "es") {
+              l = "en";
+              for (i = 0; i < langs.length; i++) {
+                if (/^(en|es)([-_]|$)/i.test(langs[i])) {
+                  l = langs[i].slice(0, 2).toLowerCase();
+                  break;
+                }
+              }
+            }
+            if (l === "en") location.replace("help.html" + location.hash);
+        })();
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <a href="#main-content" class="skip-link">Saltar al contenido</a>
+        <main id="main-content">
+            <div class="help-container">
+                <nav class="help-nav">
+                    <a href="./" class="back-button">← Volver a los versículos</a>
+                    <a href="help.html" class="help-lang" lang="en" hreflang="en" data-ui-language="en">English</a>
+                </nav>
+                <h1>Ayuda</h1>
+
+                <section class="help-section">
+                    <h2>Funciones</h2>
+                    <ul>
+                        <li>Un versículo del día: todos ven el mismo versículo en la misma fecha (según tu hora local). Usa <strong>Otro versículo</strong> para ver uno al azar y <strong>Versículo de hoy</strong> para volver</li>
+                        <li>Seis traducciones: elige RVR1909, WEB, KJV, BSB, ASV o NIV en el menú de arriba; tu elección se recuerda</li>
+                        <li>Interfaz en español o en inglés: cámbiala en Ajustes de lectura (Language / Idioma). El idioma de la interfaz y la traducción son independientes; por ejemplo, puedes usar la interfaz en español y leer la KJV. Las citas siempre aparecen en el idioma del texto (Juan 3:16 con la Reina-Valera, John 3:16 con las traducciones en inglés)</li>
+                        <li>Un enlace para cada versículo: la barra de direcciones (y todo lo que compartes) apunta al versículo que estás leyendo, y los botones Atrás y Adelante te llevan de un versículo a otro</li>
+                        <li>Explorar por tema: toca el nombre del tema encima del versículo para ver todos los versículos de ese tema</li>
+                        <li>Favoritos: toca el corazón (o presiona <kbd>F</kbd>) para guardar un versículo, y abre el botón del marcador de arriba (tu Biblioteca) para ver tus versículos guardados</li>
+                        <li>Historial y racha: la pestaña Historial de la Biblioteca muestra los versículos que has leído, agrupados por día; toca uno para abrirlo de nuevo. Si lees dos o más días seguidos, aparece tu racha junto a «Versículo del día». «Borrar historial» elimina la lista y la racha</li>
+                        <li>Búsqueda: la pestaña Buscar de la Biblioteca (o la tecla <kbd>/</kbd>) encuentra versículos por palabras en la traducción que estás leyendo, o por cita, como «juan 3», «1 cor 13» o «sal 23». No importan las mayúsculas ni los acentos</li>
+                        <li>Memorizar: toca el botón del libro debajo del versículo (o presiona <kbd>M</kbd>) para practicarlo. Oculta el 25 %, 50 %, 75 % o todas las palabras (toca una palabra oculta para verla) y luego escribe el versículo de memoria y comprueba qué palabras fallaron. Márcalo como memorizado y aparecerá señalado en tus listas</li>
+                        <li>Respalda tu Biblioteca: Exportar (en la pestaña Favoritos de la Biblioteca) guarda tus favoritos, versículos memorizados e historial en un archivo; Importar agrega los versículos de un archivo guardado a lo que ya tienes</li>
+                        <li>Leer en voz alta: toca el botón del altavoz (o presiona <kbd>R</kbd>) para escuchar el versículo y su cita; tócalo otra vez para detenerlo. Usa las voces de tu dispositivo (una voz en español para la Reina-Valera) y se oculta si tu navegador no puede hablar</li>
+                        <li>Lee en contexto: «Leer el capítulo», debajo de la cita, abre el capítulo completo en Bible Gateway, en la traducción que estás leyendo</li>
+                        <li>Ajustes de lectura: el botón de controles deslizantes de arriba cambia el tamaño del texto, el interlineado y la fuente del versículo, y el idioma de la interfaz; tus elecciones se recuerdan</li>
+                        <li>Bonitas imágenes de fondo según el tema del versículo</li>
+                        <li>Modo claro y oscuro (con <kbd>T</kbd> o con el botón)</li>
+                        <li>Atajos de teclado para moverte con facilidad (consulta abajo)</li>
+                        <li>Comparte versículos con otras personas (con <kbd>S</kbd> o con el botón)</li>
+                        <li>Se puede instalar para usarla como una app (consulta abajo)</li>
+                    </ul>
+                </section>
+
+                <section class="help-section">
+                    <h2>Atajos de teclado</h2>
+                    <p>Las teclas son las mismas en español y en inglés.</p>
+                    <div class="shortcut-grid">
+                        <kbd>Espacio</kbd>
+                        <div>Ver otro versículo</div>
+
+                        <kbd>T</kbd>
+                        <div>Cambiar entre tema claro y oscuro</div>
+
+                        <kbd>S</kbd>
+                        <div>Compartir el versículo (usa la opción de compartir de tu dispositivo si existe; si no, lo copia al portapapeles)</div>
+
+                        <kbd>I</kbd>
+                        <div>Guardar el versículo como imagen (lo comparte si tu dispositivo lo permite; si no, descarga un PNG)</div>
+
+                        <kbd>F</kbd>
+                        <div>Guardar el versículo en favoritos, o quitarlo</div>
+
+                        <kbd>R</kbd>
+                        <div>Leer el versículo en voz alta, o dejar de leer</div>
+
+                        <kbd>M</kbd>
+                        <div>Memorizar el versículo</div>
+
+                        <kbd>/</kbd>
+                        <div>Buscar versículos (abre la pestaña Buscar de la Biblioteca)</div>
+
+                        <span><kbd>?</kbd> o <kbd>H</kbd></span>
+                        <div>Mostrar esta página de ayuda</div>
+
+                        <kbd>Esc</kbd>
+                        <div>Cerrar el panel de temas, biblioteca, memorizar o ajustes; en esta página, volver a los versículos</div>
+                    </div>
+                </section>
+
+                <section class="help-section" id="daily-feeds">
+                    <h2>Recibe el versículo cada día</h2>
+                    <p>Sigue el versículo del día sin abrir la app. Ambos canales muestran el versículo de hoy en la World English Bible (en inglés, con fechas UTC) y se actualizan a diario.</p>
+                    <ul>
+                        <li><strong>Canal RSS</strong>: agrega <a href="feed.xml">https://bigwest60.github.io/verse/feed.xml</a> a tu lector de feeds</li>
+                        <li><strong>Calendario</strong>: <a href="webcal://bigwest60.github.io/verse/verse.ics">Suscríbete en tu calendario</a> (Calendario de Apple, Outlook). En Google Calendar, elige Otros calendarios → Desde URL y pega <a href="verse.ics">https://bigwest60.github.io/verse/verse.ics</a></li>
+                    </ul>
+                </section>
+
+                <section class="help-section">
+                    <h2>Instalación (uso sin conexión)</h2>
+                    <p>Agrega Versículo diario a tu pantalla de inicio para abrirlo rápido, como una app. Después de cargarla una vez con conexión, sigue funcionando sin internet: puedes leer y pedir otros versículos, y abrir esta página de ayuda, sin conexión. Las imágenes de fondo solo se cargan sin conexión para los temas que ya viste; los demás usan el fondo simple hasta que vuelvas a estar en línea. Cuando tienes conexión, los versículos nuevos y las actualizaciones aparecen solos.</p>
+
+                    <div class="platform-instructions">
+                        <h3>iPhone / iPad (Safari)</h3>
+                        <ol>
+                            <li>Abre Versículo diario en Safari</li>
+                            <li>Toca el botón Compartir (el cuadrado con una flecha) en la parte de abajo de la pantalla</li>
+                            <li>Desplázate hacia abajo y toca «Agregar a inicio»</li>
+                            <li>Elige un nombre (o deja el predeterminado) y toca «Agregar»</li>
+                        </ol>
+                    </div>
+
+                    <div class="platform-instructions">
+                        <h3>Android (Chrome)</h3>
+                        <ol>
+                            <li>Abre Versículo diario en Chrome</li>
+                            <li>Toca el menú (tres puntos) arriba a la derecha</li>
+                            <li>Toca «Agregar a la pantalla principal»</li>
+                            <li>Elige un nombre (o deja el predeterminado) y toca «Agregar»</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <section class="help-section" id="translations">
+                    <h2>Traducciones</h2>
+                    <ul>
+                        <li><strong>RVR1909</strong>: Reina-Valera 1909, en español (dominio público)</li>
+                        <li><strong>WEB</strong>: World English Bible, en inglés (dominio público)</li>
+                        <li><strong>KJV</strong>: King James Version, en inglés (dominio público)</li>
+                        <li><strong>BSB</strong>: Berean Standard Bible, en inglés (dominio público)</li>
+                        <li><strong>ASV</strong>: American Standard Version, en inglés (dominio público)</li>
+                        <li><strong>NIV</strong>: New International Version, en inglés. No todos los versículos están disponibles en la NIV; para esos se muestra el texto de la World English Bible, con una nota.</li>
+                    </ul>
+                    <p lang="en">Scripture quotations marked NIV are taken from THE HOLY BIBLE, NEW INTERNATIONAL VERSION®, NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>
+                </section>
+
+                <section class="help-section" id="embed">
+                    <h2>Inserta el versículo en tu sitio</h2>
+                    <p>Muestra el versículo del día en tu propio sitio web. Pega esto donde quieras que aparezca:</p>
+                    <pre><code>&lt;iframe src="https://bigwest60.github.io/verse/embed.html?t=rvr"
+  title="Versículo diario" width="100%" height="260"
+  style="border:0;max-width:700px" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+                    <p>Las opciones van en la dirección: <code>t=</code> traducción (<code>rvr</code>, <code>web</code>, <code>kjv</code>, <code>bsb</code>, <code>asv</code>, <code>niv</code>), <code>lang=es|en</code> idioma de los textos del widget (si no lo indicas, sigue el idioma de la traducción: español con <code>t=rvr</code>), <code>theme=light|dark|auto</code>, y <code>bg=0</code> para un fondo transparente (<code>bg=1</code> usa el degradado de color del versículo). Por ejemplo <code>embed.html?t=rvr&amp;theme=dark&amp;bg=0</code>. La cita siempre aparece en el idioma del texto.</p>
+                    <p>Opcional: ajusta la altura del marco al versículo automáticamente.</p>
+                    <pre><code>&lt;script&gt;
+addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "verse-embed-height") return;
+  document.querySelectorAll('iframe[src*="/verse/embed.html"]').forEach(function (f) {
+    if (f.contentWindow === e.source) f.style.height = e.data.height + "px";
+  });
+});
+&lt;/script&gt;</code></pre>
+                    <p>Vista previa:</p>
+                    <iframe src="embed.html?t=rvr" title="Vista previa de Versículo diario" width="100%" height="260" style="border:0;max-width:700px" loading="lazy"></iframe>
+                    <p>El widget no usa cookies, no guarda nada y no rastrea a los visitantes.</p>
+                </section>
+
+                <section class="help-section">
+                    <h2>Solución de problemas</h2>
+                    <ul>
+                        <li>Si algo no funciona, revisa tu conexión a internet y vuelve a intentarlo más tarde.</li>
+                        <li>Si la app no carga bien, borra la caché de tu navegador y vuelve a abrirla.</li>
+                    </ul>
+                </section>
+
+                <section class="help-section">
+                    <h2>Privacidad y datos</h2>
+                    <p>Esta app funciona por completo en tu navegador. Tu traducción, el idioma de la interfaz y tus favoritos se guardan solo en este dispositivo (en el almacenamiento local de tu navegador).</p>
+                    <p>Tu historial de lectura, tu racha y tus versículos memorizados también se quedan en este dispositivo: nunca se envían a ningún lado. Usa «Borrar historial» en la Biblioteca para eliminar tu historial, y Exportar si quieres una copia para llevarla a otro dispositivo.</p>
+                </section>
+
+                <section class="help-section">
+                    <h2>Acerca de</h2>
+                    <p>Versículo diario te ofrece un momento de reflexión...</p>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' || event.key === 'Esc') {
+                event.preventDefault();
+                window.location.href = './';
+            }
+        });
+    </script>
+    <script>
+        // The language link also sets the app's interface language.
+        document.querySelectorAll("[data-ui-language]").forEach(function (a) {
+            a.addEventListener("click", function () {
+                try {
+                    localStorage.setItem("uiLanguage", a.getAttribute("data-ui-language"));
+                } catch (e) {}
+            });
+        });
+    </script>
+</body>
+</html>

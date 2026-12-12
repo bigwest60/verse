@@ -12,6 +12,8 @@
     
     <!-- Canonical URL -->
     <link rel="canonical" href="https://bigwest60.github.io/verse/help.html" />
+    <link rel="alternate" hreflang="en" href="https://bigwest60.github.io/verse/help.html">
+    <link rel="alternate" hreflang="es" href="https://bigwest60.github.io/verse/help.es.html">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -61,6 +63,10 @@
         }
 
         .help-container {
+            /* Full width up to 800px; without it the wide <pre> snippets
+               stretch the card past a phone's screen. */
+            width: 100%;
+            box-sizing: border-box;
             max-width: 800px;
             margin: 40px auto; /* Add top/bottom margin */
             padding: var(--spacing-lg) var(--spacing-xl); /* Use variables */
@@ -156,6 +162,25 @@
         .platform-instructions li {
             margin-bottom: 8px;
             color: var(--text-color);
+        }
+
+        .help-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .help-nav .back-button {
+            margin-bottom: 0;
+        }
+
+        .help-lang {
+            color: var(--text-color);
+            font-weight: 500;
+            text-underline-offset: 3px;
         }
 
         .back-button {
@@ -286,20 +311,46 @@
             setTheme(currentTheme || (sysPref ? 'dark' : 'light'));
         });
     </script>
+    <script>
+        // Same rule as i18n.js resolveLanguage: the saved interface language,
+        // else the first English or Spanish browser language, else English.
+        (function () {
+            var l = null;
+            var langs = navigator.languages || [navigator.language || ""];
+            var i;
+            try {
+              l = localStorage.getItem("uiLanguage");
+            } catch (e) {}
+            if (l !== "en" && l !== "es") {
+              l = "en";
+              for (i = 0; i < langs.length; i++) {
+                if (/^(en|es)([-_]|$)/i.test(langs[i])) {
+                  l = langs[i].slice(0, 2).toLowerCase();
+                  break;
+                }
+              }
+            }
+            if (l === "es") location.replace("help.es.html" + location.hash);
+        })();
+    </script>
 </head>
 <body>
     <div class="app-container">
         <a href="#main-content" class="skip-link">Skip to content</a>
         <main id="main-content">
             <div class="help-container">
-                <a href="./" class="back-button">← Back to Verses</a>
+                <nav class="help-nav">
+                    <a href="./" class="back-button">← Back to Verses</a>
+                    <a href="help.es.html" class="help-lang" lang="es" hreflang="es" data-ui-language="es">Español</a>
+                </nav>
                 <h1>Help</h1>
                 
                 <section class="help-section">
                     <h2>Features</h2>
                     <ul>
                         <li>A verse of the day: everyone sees the same verse on the same date (in your local time). Use <strong>New Verse</strong> for a random one and <strong>Today's verse</strong> to come back</li>
-                        <li>Five translations: pick WEB, KJV, BSB, ASV or NIV from the menu at the top; your choice is remembered</li>
+                        <li>Six translations: pick WEB, KJV, BSB, ASV, NIV or the Spanish Reina-Valera 1909 (RVR1909) from the menu at the top; your choice is remembered</li>
+                        <li>English or Spanish interface: change it in Reading settings (Language / Idioma); <a href="help.es.html" lang="es" hreflang="es" data-ui-language="es">esta ayuda está en español</a>. The interface language and the translation are independent (for example, a Spanish interface with the KJV). References always follow the language of the text: John 3:16 with the English translations, Juan 3:16 with the Reina-Valera</li>
                         <li>A link for every verse: the address bar (and anything you share) points to the verse you are reading, and Back/Forward move between verses</li>
                         <li>Browse by theme: tap the theme name above a verse to see every verse on that theme</li>
                         <li>Favorites: tap the heart (or press <kbd>F</kbd>) to save a verse, and open the bookmark button at the top (your Library) to see your saved verses</li>
@@ -395,6 +446,7 @@
                         <li><strong>BSB</strong>: Berean Standard Bible (public domain)</li>
                         <li><strong>ASV</strong>: American Standard Version (public domain)</li>
                         <li><strong>NIV</strong>: New International Version. Not every verse here is available in the NIV; for those, the World English Bible text is shown and labeled.</li>
+                        <li><strong>RVR1909</strong>: Reina-Valera 1909, in Spanish (public domain)</li>
                     </ul>
                     <p>Scripture quotations marked NIV are taken from THE HOLY BIBLE, NEW INTERNATIONAL VERSION®, NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>
                 </section>
@@ -405,7 +457,7 @@
                     <pre><code>&lt;iframe src="https://bigwest60.github.io/verse/embed.html"
   title="Daily Verse" width="100%" height="260"
   style="border:0;max-width:700px" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
-                    <p>Options go on the address: <code>t=</code> translation (<code>web</code>, <code>kjv</code>, <code>bsb</code>, <code>asv</code>, <code>niv</code>), <code>theme=light|dark|auto</code>, and <code>bg=0</code> for a transparent background (<code>bg=1</code> uses the verse's colour gradient). For example <code>embed.html?t=kjv&amp;theme=dark&amp;bg=0</code>.</p>
+                    <p>Options go on the address: <code>t=</code> translation (<code>web</code>, <code>kjv</code>, <code>bsb</code>, <code>asv</code>, <code>niv</code>, <code>rvr</code>), <code>lang=en|es</code> for the widget's labels (by default it follows the translation's language, so <code>t=rvr</code> is in Spanish; the reference always follows the text), <code>theme=light|dark|auto</code>, and <code>bg=0</code> for a transparent background (<code>bg=1</code> uses the verse's colour gradient). For example <code>embed.html?t=kjv&amp;theme=dark&amp;bg=0</code>.</p>
                     <p>Optional: resize the frame to fit the verse automatically.</p>
                     <pre><code>&lt;script&gt;
 addEventListener("message", function (e) {
@@ -430,7 +482,7 @@ addEventListener("message", function (e) {
 
                 <section class="help-section">
                     <h2>Privacy & Data</h2>
-                    <p>This app operates entirely in your browser... Your translation choice and favorites are stored only on this device (in your browser's local storage).</p>
+                    <p>This app operates entirely in your browser... Your translation choice, interface language and favorites are stored only on this device (in your browser's local storage).</p>
                     <p>Your reading history, streak and memorized verses also stay on this device: they are never sent anywhere. Use "Clear history" in the Library to delete your history, and Export if you want a copy to move to another device.</p>
                 </section>
 
@@ -447,6 +499,16 @@ addEventListener("message", function (e) {
                 event.preventDefault();
                 window.location.href = './';
             }
+        });
+    </script>
+    <script>
+        // The language link also sets the app's interface language.
+        document.querySelectorAll("[data-ui-language]").forEach(function (a) {
+            a.addEventListener("click", function () {
+                try {
+                    localStorage.setItem("uiLanguage", a.getAttribute("data-ui-language"));
+                } catch (e) {}
+            });
         });
     </script>
 </body>
