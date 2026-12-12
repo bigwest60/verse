@@ -9,7 +9,6 @@
 import {
 	backupFileName,
 	createBackup,
-	describeAdded,
 	MAX_BACKUP_BYTES,
 	mergeBackup,
 	parseBackup,
@@ -20,6 +19,7 @@ import {
 	groupViewsByDate,
 	streakLength,
 } from "./history.js";
+import { formatList, getLanguage, localeFor, t } from "./i18n.js";
 import {
 	buildSearchIndex,
 	highlightSegments,
@@ -28,6 +28,32 @@ import {
 } from "./search.js";
 
 const SEARCH_DELAY_MS = 120;
+
+/**
+ * "2 favorites, 1 memorized verse and 14 history entries" in the UI
+ * language, or "" when nothing is new (favorites-io.js describeAdded, localized).
+ * @param {{ favorites: number, memorized: number, views: number, days: number }} added
+ * @returns {string}
+ */
+function describeAddedLocalized(added) {
+	const parts = [];
+	if (added.favorites)
+		parts.push(t("backup.addedFavorites", { count: added.favorites }));
+	if (added.memorized)
+		parts.push(t("backup.addedMemorized", { count: added.memorized }));
+	if (added.views) parts.push(t("backup.addedViews", { count: added.views }));
+	else if (added.days) parts.push(t("backup.addedDays", { count: added.days }));
+	return formatList(parts);
+}
+
+/** A failed parseBackup result, worded in the UI language. */
+function backupError(parsed) {
+	const key = `backup.error.${parsed.code}`;
+	const message = t(key, {
+		field: parsed.field ? t(`backup.field.${parsed.field}`) : "",
+	});
+	return message === key ? parsed.error : message;
+}
 
 /**
  * Show an inline yes/no question in `container` and resolve with the answer.
@@ -49,7 +75,7 @@ function confirmInline(container, { message, confirm, danger = false }) {
 		const no = document.createElement("button");
 		no.type = "button";
 		no.className = "library-action";
-		no.textContent = "Cancel";
+		no.textContent = t("library.cancel");
 		const buttons = document.createElement("div");
 		buttons.className = "library-confirm-buttons";
 		buttons.append(yes, no);
@@ -155,7 +181,10 @@ export function setupLibrary(options) {
 		const streak = streakLength(history.days, today);
 		const days = history.days.length;
 		historySummary.textContent = days
-			? `${days} ${days === 1 ? "day" : "days"} read${streak >= 2 ? ` · ${streak}-day streak` : ""}`
+			? [
+					t("history.daysRead", { count: days }),
+					...(streak >= 2 ? [t("history.streak", { count: streak })] : []),
+				].join(" · ")
 			: "";
 		historyEmpty.hidden = views.length > 0;
 		historyList.hidden = views.length === 0;
@@ -166,7 +195,12 @@ export function setupLibrary(options) {
 			section.className = "history-group";
 			const heading = document.createElement("h3");
 			heading.className = "history-day";
-			heading.textContent = dayHeading(group.date, today);
+			heading.textContent = dayHeading(
+				group.date,
+				today,
+				localeFor(getLanguage()),
+				{ today: t("history.today"), yesterday: t("history.yesterday") },
+			);
 			const list = document.createElement("ul");
 			list.className = "panel-list";
 			for (const view of group.views) {
@@ -182,16 +216,15 @@ export function setupLibrary(options) {
 		const ok = await confirmInline(
 			panels.history.querySelector("[data-library-confirm]"),
 			{
-				message:
-					"Clear your reading history and streak? Favorites and memorized verses are kept.",
-				confirm: "Clear history",
+				message: t("history.confirmClear"),
+				confirm: t("history.clear"),
 				danger: true,
 			},
 		);
 		if (ok) {
 			options.clearHistory();
 			renderHistory();
-			options.toast("History cleared");
+			options.toast(t("history.cleared"));
 		}
 		clearBtn.focus();
 	});
@@ -202,31 +235,39 @@ export function setupLibrary(options) {
 	function searchIndex() {
 		const data = getVersesData();
 		const translation = getTranslation();
-		if (!indexes.has(translation)) {
+		// Spanish book names ("salmos 23") work with Spanish text or a Spanish UI.
+		const lang =
+			data.translations?.[translation]?.lang === "es" || getLanguage() === "es"
+				? "es"
+				: "en";
+		const key = `${translation}:${lang}`;
+		if (!indexes.has(key)) {
 			indexes.set(
-				translation,
+				key,
 				buildSearchIndex(data.verses, translation, {
 					fallback: data.defaultTranslation || "web",
-					lang: data.translations?.[translation]?.lang || "en",
+					lang,
 				}),
 			);
 		}
-		return indexes.get(translation);
+		return indexes.get(key);
 	}
 
 	function runSearch() {
-		if (!getVersesData()) return;
+		const data = getVersesData();
+		if (!data) return;
 		const query = searchInput.value;
 		searchResults.textContent = "";
 		if (!query.trim()) {
-			searchStatus.textContent =
-				'Search all 365 verses by words, or by reference like "ps 23".';
+			searchStatus.textContent = t("search.hint", {
+				count: data.verses.length,
+			});
 			return;
 		}
 		const { results, terms } = searchVerses(searchIndex(), query);
 		searchStatus.textContent = results.length
-			? `${results.length} ${results.length === 1 ? "verse" : "verses"}`
-			: "No verses found";
+			? t("count.verses", { count: results.length })
+			: t("search.none");
 		const fragment = document.createDocumentFragment();
 		for (const result of results) {
 			const li = verseListItem(result.verse, choose);
@@ -270,13 +311,13 @@ export function setupLibrary(options) {
 
 	async function exportBackup() {
 		const now = new Date();
-		const name = backupFileName(now);
+		const name = backupFileName(now, t("backup.filePrefix"));
 		const json = JSON.stringify(createBackup(options.getData(), now), null, 2);
 		const file = new File([json], name, { type: "application/json" });
 		const touch = window.matchMedia?.("(pointer: coarse)").matches;
 		if (touch && navigator.canShare?.({ files: [file] })) {
 			try {
-				await navigator.share({ files: [file], title: "Daily Verse backup" });
+				await navigator.share({ files: [file], title: t("backup.shareTitle") });
 				return;
 			} catch (error) {
 				if (error.name === "AbortError") return;
@@ -291,25 +332,21 @@ export function setupLibrary(options) {
 		a.click();
 		a.remove();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		options.toast(`Saved ${name}`, "success");
+		options.toast(t("backup.saved", { name }), "success");
 	}
 
 	async function importFile(file) {
 		const data = getVersesData();
 		if (!file || !data) return;
 		if (file.size > MAX_BACKUP_BYTES) {
-			options.toast(
-				"That file is too large to be a Daily Verse backup.",
-				"error",
-				5000,
-			);
+			options.toast(t("backup.tooLarge"), "error", 5000);
 			return;
 		}
 		let text;
 		try {
 			text = await file.text();
 		} catch {
-			options.toast("Could not read that file.", "error");
+			options.toast(t("backup.readError"), "error");
 			return;
 		}
 		const parsed = parseBackup(
@@ -317,40 +354,40 @@ export function setupLibrary(options) {
 			data.verses.map((v) => v.id),
 		);
 		if (!parsed.ok) {
-			options.toast(parsed.error, "error", 5000);
+			options.toast(backupError(parsed), "error", 5000);
 			return;
 		}
 		const merged = mergeBackup(options.getData(), parsed.data);
-		const summary = describeAdded(merged.added);
+		const summary = describeAddedLocalized(merged.added);
 		const skipped = parsed.ignored
-			? ` ${parsed.ignored} unknown ${parsed.ignored === 1 ? "entry was" : "entries were"} skipped.`
+			? ` ${t("backup.skipped", { count: parsed.ignored })}`
 			: "";
 		if (!summary) {
-			options.toast(
-				`Nothing new to import: you already have everything in that backup.${skipped}`,
-				"",
-				5000,
-			);
+			options.toast(`${t("backup.nothingNew")}${skipped}`, "", 5000);
 			return;
 		}
 		const ok = await confirmInline(
 			panels.favorites.querySelector("[data-library-confirm]"),
 			{
-				message: `This backup adds ${summary}. Nothing you have now is removed.`,
-				confirm: "Import",
+				message: t("backup.confirm", { summary }),
+				confirm: t("library.import"),
 			},
 		);
 		dialog.querySelector("[data-library-import]")?.focus();
 		if (!ok) return;
 		options.setData(merged.data);
 		render();
-		options.toast(`Imported ${summary}.${skipped}`, "success", 5000);
+		options.toast(
+			`${t("backup.imported", { summary })}${skipped}`,
+			"success",
+			5000,
+		);
 	}
 
 	dialog
 		.querySelector("[data-library-export]")
 		?.addEventListener("click", () => {
-			exportBackup().catch(() => options.toast("Could not export.", "error"));
+			exportBackup().catch(() => options.toast(t("backup.exportError"), "error"));
 		});
 	dialog
 		.querySelector("[data-library-import]")

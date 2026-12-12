@@ -7,6 +7,17 @@ import {
 	recordView,
 	streakLength,
 } from "./history.js";
+import {
+	applyTranslations,
+	bindLanguageRadios,
+	formatDate,
+	getLanguage,
+	helpPage,
+	initLanguage,
+	onLanguageChange,
+	t,
+	themeName,
+} from "./i18n.js";
 import { setupLibrary } from "./library.js";
 import { setupMemorize } from "./memorize.js";
 import { setupReadAloud } from "./read-aloud.js";
@@ -19,6 +30,7 @@ import {
 	formatReference,
 	listFavoriteVerses,
 	listThemes,
+	localizedReference,
 	normalizeTranslation,
 	parseFavorites,
 	parseVerseParams,
@@ -165,10 +177,10 @@ async function setThemeText(theme) {
 	// Only show loading text if theme is explicitly undefined
 	const text =
 		theme === undefined
-			? "loading"
+			? t("theme.loading")
 			: theme === ""
-				? "error"
-				: theme.toLowerCase();
+				? t("theme.error")
+				: themeName(theme.toLowerCase());
 
 	themeElement.textContent = text;
 	themeElement.classList.remove("fade-out");
@@ -339,12 +351,20 @@ function displayedVerse(verse = currentVerse) {
 		picked.isFallback && currentTranslation !== picked.translation
 			? translationInfo(currentTranslation).abbr
 			: null;
+	// References follow the language of the text shown (referenceEs for RVR).
+	const lang = translationInfo(picked.translation).lang || "en";
+	const reference = localizedReference(verse, lang);
+	const referenceLine = formatReference(reference, abbr);
 	return {
 		text: picked.text,
 		translation: picked.translation,
 		abbr,
-		reference: verse.reference || "",
-		referenceLine: formatReference(verse.reference || "", abbr, missingAbbr),
+		lang,
+		reference,
+		referenceEn: verse.reference || "",
+		referenceLine: missingAbbr
+			? `${referenceLine} ${t("verse.unavailable", { abbr: missingAbbr })}`
+			: referenceLine,
 	};
 }
 
@@ -366,6 +386,7 @@ function setupTranslationPicker() {
 function updateTranslationControl() {
 	if (translationAbbr) {
 		translationAbbr.textContent = translationInfo(currentTranslation).abbr;
+		fitHeader();
 	}
 	if (translationSelect && translationSelect.value !== currentTranslation) {
 		translationSelect.value = currentTranslation;
@@ -381,7 +402,16 @@ function setTranslation(key, { save = true } = {}) {
 	if (save) writeStorage("translation", currentTranslation);
 	updateTranslationControl();
 	readAloud.stop();
-	if (currentVerse) renderVerse({ animate: false });
+	if (currentVerse) {
+		renderVerse({ animate: false });
+		updateTitle();
+	}
+}
+
+/** "Juan 3:16 · Versículo diario": reference in the text's language. */
+function updateTitle() {
+	if (!currentVerse) return;
+	document.title = `${displayedVerse().reference} · ${t("brand")}`;
 }
 
 /** Index of today's verse, by the visitor's local date. */
@@ -432,8 +462,8 @@ function showVerse(index, { history = "push" } = {}) {
 	setThemeText(typeof verse.theme === "string" ? verse.theme : "");
 	renderVerse({ animate: true });
 	updateDayLabel();
-	document.title = `${verse.reference} · Daily Verse`;
-	themeBtn?.setAttribute("aria-label", `Browse verses about ${verse.theme}`);
+	updateTitle();
+	updateThemeButtonLabel();
 	updateFavoriteButton();
 	updateHistory((h) => recordView(h, verse.id, dateKey(new Date())));
 
@@ -450,15 +480,20 @@ function showVerse(index, { history = "push" } = {}) {
 	}
 }
 
+function updateThemeButtonLabel() {
+	if (!currentVerse) return;
+	themeBtn?.setAttribute(
+		"aria-label",
+		t("theme.browse", { theme: themeName(currentVerse.theme) }),
+	);
+}
+
 /** "Verse of the day · Dec 11" on today's verse, a way back to it otherwise. */
 function updateDayLabel() {
 	if (!dayLabel || !todayBtn) return;
 	const isToday = currentIndex === todayIndex();
-	const date = new Date().toLocaleDateString("en-US", {
-		month: "short",
-		day: "numeric",
-	});
-	dayLabel.textContent = `Verse of the day · ${date}`;
+	const date = formatDate(new Date(), { month: "short", day: "numeric" });
+	dayLabel.textContent = t("day.label", { date });
 	dayLabel.hidden = !isToday;
 	todayBtn.hidden = isToday;
 }
@@ -493,7 +528,9 @@ function renderVerse({ animate }) {
 
 	const paint = () => {
 		if (token !== renderToken) return;
-		verseText.textContent = shown.text || "Error: No verse text";
+		verseText.textContent = shown.text || t("verse.noText");
+		verseText.lang = shown.lang;
+		verseReference.lang = shown.lang;
 		verseReference.textContent = shown.referenceLine;
 		updateChapterLink(shown);
 		verseText.classList.remove("fade-out");
@@ -524,14 +561,14 @@ function renderVerse({ animate }) {
 /** "Read the chapter" link: the whole chapter in the translation shown. */
 function updateChapterLink(shown) {
 	if (!chapterLink) return;
-	const url = chapterUrl(shown.reference, shown.translation);
+	const url = chapterUrl(shown.referenceEn, shown.translation);
 	chapterLink.hidden = !url;
 	if (url) chapterLink.href = url;
 }
 
 function showError(error) {
 	console.error("Error fetching verse:", error);
-	if (verseText) verseText.textContent = "Error fetching verse.";
+	if (verseText) verseText.textContent = t("verse.error");
 	if (verseReference) verseReference.textContent = "";
 	setThemeText("");
 }
@@ -610,6 +647,7 @@ function verseListItem(verse, onChoose) {
 	if (index === currentIndex) button.setAttribute("aria-current", "true");
 	const ref = document.createElement("span");
 	ref.className = "panel-ref";
+	ref.dataset.showing = t("list.showing");
 	// Mark previews that fell back (e.g. no NIV text) with the abbr shown.
 	ref.textContent =
 		shown.translation === currentTranslation
@@ -618,7 +656,7 @@ function verseListItem(verse, onChoose) {
 	if (memorized.includes(verse.id)) {
 		const badge = document.createElement("span");
 		badge.className = "panel-badge";
-		badge.textContent = "Memorized";
+		badge.textContent = t("badge.memorized");
 		ref.append(" ", badge);
 	}
 	const preview = document.createElement("span");
@@ -643,8 +681,9 @@ function renderThemePanel(theme) {
 	const title = document.getElementById("themeDialogTitle");
 	const verses = versesInTheme(versesCache.verses, theme);
 	if (select) select.value = theme;
-	if (title) title.textContent = `Verses about ${theme}`;
-	if (count) count.textContent = `${verses.length} verses`;
+	if (title)
+		title.textContent = t("themePanel.title", { theme: themeName(theme) });
+	if (count) count.textContent = t("count.verses", { count: verses.length });
 	list.textContent = "";
 	for (const verse of verses) {
 		list.append(verseListItem(verse, (i) => chooseFromPanel(themeDialog, i)));
@@ -652,16 +691,29 @@ function renderThemePanel(theme) {
 	list.scrollTop = 0;
 }
 
+/** Theme <select> options, named and sorted in the UI language. */
+function fillThemeSelect(select) {
+	const value = select.value;
+	select.textContent = "";
+	const named = listThemes(versesCache.verses).map((theme) => ({
+		theme,
+		name: themeName(theme),
+	}));
+	named.sort((a, b) => a.name.localeCompare(b.name, getLanguage()));
+	for (const { theme, name } of named) {
+		const option = document.createElement("option");
+		option.value = theme;
+		option.textContent = name.charAt(0).toLocaleUpperCase() + name.slice(1);
+		select.append(option);
+	}
+	if (value) select.value = value;
+}
+
 function openThemePanel() {
 	if (!themeDialog || !versesCache || !currentVerse) return;
 	const select = document.getElementById("themeDialogSelect");
 	if (select && select.options.length === 0) {
-		for (const theme of listThemes(versesCache.verses).sort()) {
-			const option = document.createElement("option");
-			option.value = theme;
-			option.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
-			select.append(option);
-		}
+		fillThemeSelect(select);
 		select.addEventListener("change", () => renderThemePanel(select.value));
 	}
 	renderThemePanel(currentVerse.theme);
@@ -687,7 +739,7 @@ function updateFavoriteButton() {
 	favoriteBtn.setAttribute("aria-pressed", String(saved));
 	favoriteBtn.setAttribute(
 		"aria-label",
-		saved ? "Remove from favorites" : "Save to favorites",
+		saved ? t("action.favoriteRemove") : t("action.favoriteAdd"),
 	);
 }
 
@@ -697,10 +749,11 @@ function toggleCurrentFavorite() {
 	favorites = result.favorites;
 	saveFavorites();
 	updateFavoriteButton();
+	const reference = displayedVerse().reference;
 	showToast(
 		result.added
-			? `${currentVerse.reference} saved to favorites`
-			: `${currentVerse.reference} removed from favorites`,
+			? t("favorites.added", { reference })
+			: t("favorites.removed", { reference }),
 		result.added ? "success" : "",
 	);
 }
@@ -712,7 +765,7 @@ function renderFavoritesPanel() {
 	const count = document.getElementById("favoritesCount");
 	if (count) {
 		count.textContent = verses.length
-			? `${verses.length} ${verses.length === 1 ? "favorite" : "favorites"}`
+			? t("favorites.count", { count: verses.length })
 			: "";
 	}
 	list.textContent = "";
@@ -725,7 +778,7 @@ function renderFavoritesPanel() {
 		remove.className = "panel-remove";
 		remove.setAttribute(
 			"aria-label",
-			`Remove ${verse.reference} from favorites`,
+			t("favorites.removeAria", { reference: displayedVerse(verse).reference }),
 		);
 		remove.innerHTML =
 			'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
@@ -742,7 +795,9 @@ function removeFromFavoritesPanel(verse) {
 	saveFavorites();
 	updateFavoriteButton();
 	renderFavoritesPanel();
-	showToast(`${verse.reference} removed from favorites`);
+	showToast(
+		t("favorites.removed", { reference: displayedVerse(verse).reference }),
+	);
 	// Keep keyboard focus in the list: the row that took its place, else the
 	// one above, else the close button.
 	const removeButtons = list.querySelectorAll(".panel-remove");
@@ -773,8 +828,12 @@ function setMemorized(id, value) {
 	writeStorage("memorized", JSON.stringify(memorized));
 	showToast(
 		value
-			? `${currentVerse?.reference ?? "Verse"} marked as memorized`
-			: "No longer marked as memorized",
+			? t("memorize.marked", {
+					reference: currentVerse
+						? displayedVerse().reference
+						: t("verse.fallbackName"),
+				})
+			: t("memorize.unmarked"),
 		value ? "success" : "",
 	);
 }
@@ -800,11 +859,8 @@ function updateStreakBadge() {
 	if (!badge || !versesCache) return;
 	const streak = streakLength(loadHistory().days, dateKey(new Date()));
 	badge.hidden = streak < 2;
-	badge.textContent = `🔥 ${streak}-day streak`;
-	badge.setAttribute(
-		"aria-label",
-		`${streak}-day reading streak. Open history`,
-	);
+	badge.textContent = t("streak.badge", { count: streak });
+	badge.setAttribute("aria-label", t("streak.aria", { count: streak }));
 }
 
 function libraryData() {
@@ -848,7 +904,7 @@ async function shareVerse() {
 	if (navigator.share) {
 		try {
 			await navigator.share({
-				title: `${shown.reference} · Daily Verse`,
+				title: `${shown.reference} · ${t("brand")}`,
 				text: shareText,
 				url,
 			});
@@ -873,14 +929,16 @@ async function saveVerseImage() {
 			dark: document.documentElement.getAttribute("data-theme") === "dark",
 			translationAbbr: shown.abbr,
 		});
-		const name = `${currentVerse.reference
+		const name = `${shown.reference
+			.normalize("NFD")
+			.replace(/\p{M}/gu, "")
 			.toLowerCase()
 			.replace(/[^a-z0-9]+/g, "-")
 			.replace(/^-|-$/g, "")}.png`;
 		const file = new File([blob], name, { type: "image/png" });
 		if (navigator.canShare?.({ files: [file] })) {
 			try {
-				await navigator.share({ files: [file], title: "Daily Verse" });
+				await navigator.share({ files: [file], title: t("brand") });
 			} catch (error) {
 				if (error.name !== "AbortError") throw error;
 			}
@@ -894,9 +952,9 @@ async function saveVerseImage() {
 		a.click();
 		a.remove();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		showToast("Image saved!", "success");
+		showToast(t("image.saved"), "success");
 	} catch {
-		showToast("Could not create image.", "error");
+		showToast(t("image.error"), "error");
 	}
 }
 
@@ -905,7 +963,7 @@ async function fallbackShare(text) {
 	if (navigator.clipboard?.writeText) {
 		try {
 			await navigator.clipboard.writeText(text);
-			showToast("Verse copied to clipboard!", "success");
+			showToast(t("share.copied"), "success");
 			return;
 		} catch {
 			// Fall through to execCommand
@@ -923,9 +981,9 @@ async function fallbackShare(text) {
 
 	try {
 		document.execCommand("copy");
-		showToast("Verse copied to clipboard!", "success");
+		showToast(t("share.copied"), "success");
 	} catch {
-		showToast("Could not copy verse.", "error");
+		showToast(t("share.copyError"), "error");
 	}
 
 	document.body.removeChild(textarea);
@@ -938,6 +996,12 @@ function init() {
 	if (!verseCard) {
 		return;
 	}
+	// Interface language first, so nothing renders in the wrong one.
+	initLanguage();
+	applyTranslations();
+	updateHelpLinks();
+	fitHeader();
+	window.addEventListener("resize", fitHeader);
 
 	verseText = verseCard.querySelector(".verse-text");
 	verseReference = verseCard.querySelector(".verse-reference");
@@ -988,6 +1052,8 @@ function init() {
 		button: document.getElementById("settingsBtn"),
 		open: openPanel,
 	});
+	bindLanguageRadios(settingsDialog, keepTranslationChoice);
+	onLanguageChange(rerenderForLanguage);
 	library = setupLibrary({
 		dialog: favoritesDialog,
 		open: openPanel,
@@ -1018,7 +1084,7 @@ function init() {
 				text: shown.text,
 				reference: shown.referenceLine,
 				translation: shown.translation,
-				lang: versesCache?.translations?.[shown.translation]?.lang || "en",
+				lang: shown.lang,
 			};
 		},
 		isMemorized: (id) => memorized.includes(id),
@@ -1032,7 +1098,7 @@ function init() {
 			return {
 				text: shown.text,
 				reference: shown.reference,
-				lang: versesCache?.translations?.[shown.translation]?.lang || "en",
+				lang: shown.lang,
 			};
 		},
 	});
@@ -1122,7 +1188,7 @@ function init() {
 			case "h":
 			case "H":
 				event.preventDefault();
-				window.location.href = "help.html";
+				window.location.href = helpPage();
 				break;
 		}
 	});
@@ -1130,13 +1196,8 @@ function init() {
 	// Add dark mode listener
 	const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 	darkModeMediaQuery.addEventListener("change", () => {
-		const currentTheme = verseCard
-			.querySelector(".verse-theme")
-			?.textContent?.trim()
-			.toLowerCase();
-		if (currentTheme && !["loading", "error"].includes(currentTheme)) {
-			setThemeText(currentTheme);
-		}
+		// The label is translated; the verse's own theme names the image.
+		if (currentVerse?.theme) setThemeText(currentVerse.theme);
 	});
 
 	// Load the verses, then show the first one
@@ -1155,6 +1216,16 @@ async function start() {
 		versesCache.translations,
 		defaultTranslation(),
 	);
+	// First visit with a Spanish interface: read the Spanish Bible, and keep it
+	// as the visitor's choice so UI language and translation stay independent.
+	if (
+		readStorage("translation") === null &&
+		getLanguage() === "es" &&
+		versesCache.translations.rvr
+	) {
+		currentTranslation = "rvr";
+		writeStorage("translation", currentTranslation);
+	}
 	// A shared link's t= shows that translation for this visit only; the
 	// visitor's saved choice is untouched unless they pick one themselves.
 	const { translation: linkTranslation } = parseVerseParams(location.search);
@@ -1166,6 +1237,58 @@ async function start() {
 	loadMemorized();
 	updateHistory((h) => recordDay(h, dateKey(new Date())));
 	showVerseFromLocation({ history: "replace" });
+}
+
+/**
+ * Hide the decorative wordmark when the header can't fit every control on one
+ * line (the header row's width depends on the language and translation).
+ */
+function fitHeader() {
+	const header = document.querySelector("header");
+	if (!header) return;
+	header.classList.remove("header-compact");
+	if (header.scrollWidth > header.clientWidth + 1) {
+		header.classList.add("header-compact");
+	}
+}
+
+/** Help link and shortcut go to the help page in the UI language. */
+function updateHelpLinks() {
+	for (const link of document.querySelectorAll("a.help-button")) {
+		link.href = helpPage();
+	}
+}
+
+/**
+ * Before the first language switch, pin the translation being read by
+ * default, so a later visit doesn't re-derive it from the new interface
+ * language. (A shared link's t= is for one visit only and is not saved.)
+ */
+function keepTranslationChoice() {
+	if (readStorage("translation") !== null || !versesCache) return;
+	writeStorage(
+		"translation",
+		normalizeTranslation(null, versesCache.translations, defaultTranslation()),
+	);
+}
+
+/** Re-render every piece of dynamic text after a language switch. */
+function rerenderForLanguage() {
+	readAloud.stop();
+	updateHelpLinks();
+	fitHeader();
+	const themeSelect = document.getElementById("themeDialogSelect");
+	if (themeSelect?.options.length && versesCache) fillThemeSelect(themeSelect);
+	if (!currentVerse) return;
+	setThemeText(currentVerse.theme);
+	renderVerse({ animate: false });
+	updateDayLabel();
+	updateTitle();
+	updateThemeButtonLabel();
+	updateFavoriteButton();
+	updateStreakBadge();
+	if (themeDialog?.open) renderThemePanel(themeSelect.value);
+	library.refresh();
 }
 
 // Run initialization
