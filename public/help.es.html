@@ -312,28 +312,6 @@
             setTheme(currentTheme || (sysPref ? 'dark' : 'light'));
         });
     </script>
-    <script>
-        // Same rule as i18n.js resolveLanguage: the saved interface language,
-        // else the first English or Spanish browser language, else English.
-        (function () {
-            var l = null;
-            var langs = navigator.languages || [navigator.language || ""];
-            var i;
-            try {
-              l = localStorage.getItem("uiLanguage");
-            } catch (e) {}
-            if (l !== "en" && l !== "es") {
-              l = "en";
-              for (i = 0; i < langs.length; i++) {
-                if (/^(en|es)([-_]|$)/i.test(langs[i])) {
-                  l = langs[i].slice(0, 2).toLowerCase();
-                  break;
-                }
-              }
-            }
-            if (l === "en") location.replace("help.html" + location.hash);
-        })();
-    </script>
 </head>
 <body>
     <div class="app-container">

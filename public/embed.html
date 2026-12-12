@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<meta name="description" content="Embeddable Daily Verse widget: today's Bible verse card for your own website.">
+<link rel="icon" href="data:,">
 <title>Daily Verse</title>
 <style>
 html,body{margin:0;padding:0;background:transparent}
@@ -24,12 +26,12 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:
 </style>
 </head>
 <body>
-<div id="embed" data-scheme="light" data-bg="1">
+<main id="embed" aria-label="Daily Verse" data-scheme="light" data-bg="1">
 <p class="verse" id="text">Loading…</p>
 <p class="ref" id="ref"></p>
 <p class="notice" id="notice" hidden></p>
 <p class="foot"><a id="link" href="https://bigwest60.github.io/verse/" target="_blank" rel="noopener">Daily Verse</a></p>
-</div>
+</main>
 <!-- JS_FILENAME --><script src="embed.js"></script>
 </body>
 </html>

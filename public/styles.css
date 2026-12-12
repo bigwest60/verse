@@ -184,6 +184,14 @@ main {
 	border: 1px solid var(--border-color);
 }
 
+/* Until the first verse is painted the card only holds a short placeholder;
+   keep it invisible so the card growing to the verse's height isn't a layout
+   shift (app.js removes data-pending). */
+.verse-card[data-pending],
+.verse-card[data-pending] * {
+	visibility: hidden;
+}
+
 .verse-card.loading {
 	opacity: 0.7;
 	transform: scale(0.98);
@@ -810,9 +818,6 @@ header .help-button svg {
 }
 
 /* Ensure all SVG paths and elements use the same properties */
-header #themeToggle svg path,
-header #themeToggle svg circle,
-header #themeToggle svg line,
 header .share-button svg path,
 header .share-button svg circle,
 header .share-button svg line,
@@ -820,25 +825,10 @@ header .favorites-button svg path,
 header .settings-button svg path,
 header .help-button svg path,
 header .help-button svg circle,
-header .help-button svg line {
-	stroke: var(--text-color);
-	fill: none;
-	stroke-width: 2.5px;
-}
-
-/* Dark theme overrides */
-[data-theme="dark"] header #themeToggle svg,
-[data-theme="dark"] header .share-button svg,
-[data-theme="dark"] header .help-button svg,
-[data-theme="dark"] header #themeToggle svg path,
-[data-theme="dark"] header #themeToggle svg circle,
-[data-theme="dark"] header #themeToggle svg line,
-[data-theme="dark"] header .share-button svg path,
-[data-theme="dark"] header .share-button svg circle,
-[data-theme="dark"] header .share-button svg line,
-[data-theme="dark"] header .help-button svg path,
-[data-theme="dark"] header .help-button svg circle,
-[data-theme="dark"] header .help-button svg line {
+header .help-button svg line,
+header #themeToggle svg path,
+header #themeToggle svg circle,
+header #themeToggle svg line {
 	stroke: var(--text-color);
 	fill: none;
 	stroke-width: 2.5px;
@@ -1696,5 +1686,29 @@ header.header-compact .translation-picker {
 @media (max-width: 400px) {
 	.verse-actions .button {
 		font-size: 13px;
+	}
+}
+
+/* 320px-wide phones: shrink the header controls so the Help button isn't pushed
+   off-screen (worst case: Spanish interface with the RVR1909 pill). */
+@media (max-width: 359px) {
+	header {
+		padding: 0.5rem 0.375rem;
+		gap: 0;
+	}
+
+	header .translation-picker {
+		margin-right: 0;
+		padding: 0 0.45rem 0 0.6rem;
+	}
+
+	header .share-button,
+	header .favorites-button,
+	header .settings-button,
+	header .help-button,
+	header #themeToggle {
+		width: 34px;
+		height: 34px;
+		padding: 0.375rem;
 	}
 }

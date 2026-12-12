@@ -73,6 +73,39 @@ self.addEventListener("fetch", (event) => {
 	}
 });
 
+// On the very first visit the page loads its background before this worker
+// controls it, so the fetch handler never sees that image. The page posts the
+// background URL(s) once the worker is active and we cache them here.
+self.addEventListener("message", (event) => {
+	if (!BUILT) return;
+	const data = event.data;
+	if (data?.type !== "cache-images" || !Array.isArray(data.urls)) return;
+	event.waitUntil(cacheImages(data.urls.slice(0, 4)));
+});
+
+async function cacheImages(urls) {
+	const cache = await caches.open(IMAGE_CACHE);
+	for (const raw of urls) {
+		try {
+			const url = new URL(raw, scopeUrl);
+			const rel = url.pathname.slice(scopeUrl.pathname.length);
+			// Only our own background images.
+			if (url.origin !== self.location.origin) continue;
+			if (!url.pathname.startsWith(scopeUrl.pathname)) continue;
+			if (!rel.startsWith("images/")) continue;
+			url.search = "";
+			url.hash = "";
+			if (await cache.match(url.href)) continue;
+			const response = await fetch(url.href);
+			// Only whole 200 responses, like the fetch handler.
+			if (response.status === 200) await cache.put(url.href, response);
+		} catch {
+			// Offline or a bad URL: nothing to cache.
+		}
+	}
+	await trimCache(cache, MAX_IMAGES);
+}
+
 /** Key used for page navigations: ignore query string and hash. */
 function pageKey(url) {
 	const u = new URL(url);
