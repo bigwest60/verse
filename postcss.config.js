@@ -8,19 +8,11 @@ export default {
 			flexbox: true,
 		}),
 		cssnano({
-			preset: [
-				"default",
-				{
-					discardComments: {
-						removeAll: true,
-					},
-					normalizeWhitespace: true,
-					minifyFontValues: true,
-					minifyGradients: true,
-					calc: true,
-					colormin: true,
+			options: {
+				discardComments: {
+					removeAll: true,
 				},
-			],
+			},
 		}),
 	],
 };
