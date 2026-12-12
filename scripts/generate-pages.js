@@ -7,6 +7,7 @@ import { imageCacheKey, renderVerseImage } from "./lib/og-image.js";
 import {
 	buildDay,
 	DIST_DIR,
+	EDITIONS,
 	isoDate,
 	loadVerseData,
 	PUBLIC_DIR,
@@ -30,25 +31,30 @@ async function main() {
 	const { verses, abbr } = loadVerseData();
 	fs.mkdirSync(CACHE_DIR, { recursive: true });
 
-	// 1. A page and a preview image for every verse.
+	// 1. A page and a preview image for every verse, in each language.
+	const jobs = Object.values(EDITIONS).flatMap((edition) => {
+		const data =
+			edition.lang === "en" ? { verses, abbr } : loadVerseData(edition.lang);
+		return data.verses.map((verse) => ({ edition, verse, abbr: data.abbr }));
+	});
 	const used = new Set();
 	let rendered = 0;
 	let queue = 0;
 	const worker = async () => {
-		while (queue < verses.length) {
-			const verse = verses[queue++];
-			const image = { ...verse, abbr };
+		while (queue < jobs.length) {
+			const { edition, verse, abbr } = jobs[queue++];
+			const image = { ...verse, abbr, brand: edition.brand };
 			const cacheFile = path.join(CACHE_DIR, `${imageCacheKey(image)}.png`);
 			used.add(path.basename(cacheFile));
 			if (!fs.existsSync(cacheFile)) {
 				fs.writeFileSync(cacheFile, await renderVerseImage(image));
 				rendered++;
 			}
-			const dir = path.join(DIST_DIR, "v", verse.id);
+			const dir = path.join(DIST_DIR, edition.dir, "v", verse.id);
 			fs.mkdirSync(dir, { recursive: true });
 			fs.writeFileSync(
 				path.join(dir, "index.html"),
-				renderVersePage(verse, abbr),
+				renderVersePage(verse, abbr, edition.lang),
 			);
 			fs.copyFileSync(cacheFile, path.join(dir, "og.png"));
 		}
@@ -58,7 +64,7 @@ async function main() {
 		if (!used.has(f)) fs.rmSync(path.join(CACHE_DIR, f), { force: true });
 	}
 	console.log(
-		`  Wrote ${verses.length} verse pages and previews (${rendered} rendered, ${verses.length - rendered} from cache)`,
+		`  Wrote ${jobs.length} verse pages and previews (${rendered} rendered, ${jobs.length - rendered} from cache)`,
 	);
 
 	// 2. Sitemap (the committed one lists the site's own pages) and robots.txt.

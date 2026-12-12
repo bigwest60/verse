@@ -1,6 +1,8 @@
-// Pure builders for dist/feed.xml (RSS 2.0) and dist/verse.ics (iCalendar, RFC 5545).
+// Pure builders for dist/feed.xml (RSS 2.0) and dist/verse.ics (iCalendar, RFC
+// 5545), and their Spanish copies under dist/es/.
 import {
 	addDays,
+	EDITIONS,
 	escapeXml as esc,
 	isoDate,
 	SITE_URL,
@@ -8,9 +10,30 @@ import {
 	verseUrl,
 } from "./site.js";
 
-export const FEED_URL = `${SITE_URL}feed.xml`;
 export const CALENDAR_URL = `${SITE_URL}verse.ics`;
 export const FEED_DAYS = 30;
+
+// The wording and identifiers of each edition's feeds. The ids differ so that
+// subscribing to both languages never merges their entries.
+const FEEDS = {
+	en: {
+		description: "A Bible verse every day (World English Bible).",
+		language: "en-us",
+		home: SITE_URL,
+		guid: "daily-verse-",
+		uid: "verse-",
+		prodid: "EN",
+	},
+	es: {
+		description: "Un versículo de la Biblia cada día (Reina-Valera 1909).",
+		language: "es",
+		// No Spanish home page: the app, in Spanish, for that visit.
+		home: `${SITE_URL}?t=${EDITIONS.es.translation}&lang=es`,
+		guid: "versiculo-diario-",
+		uid: "verse-es-",
+		prodid: "ES",
+	},
+};
 export const CAL_DAYS_BACK = 7;
 export const CAL_DAYS_AHEAD = 60;
 
@@ -49,31 +72,33 @@ export function buildRss(
 	verses,
 	abbr,
 	today,
-	{ generatedAt = new Date() } = {},
+	{ generatedAt = new Date(), lang = "en" } = {},
 ) {
+	const { brand, dir } = EDITIONS[lang];
+	const feed = FEEDS[lang];
 	const items = [];
 	for (let i = 0; i < FEED_DAYS; i++) {
 		const day = addDays(today, -i);
 		const verse = verseForDay(verses, day);
 		items.push(`    <item>
       <title>${esc(`${verse.reference} (${abbr})`)}</title>
-      <link>${esc(verseUrl(verse.id))}</link>
-      <guid isPermaLink="false">${esc(`daily-verse-${isoDate(day)}`)}</guid>
+      <link>${esc(verseUrl(verse.id, lang))}</link>
+      <guid isPermaLink="false">${esc(`${feed.guid}${isoDate(day)}`)}</guid>
       <pubDate>${rfc822(day)}</pubDate>
-      <category>${esc(verse.theme)}</category>
+      <category>${esc(verse.themeLabel ?? verse.theme)}</category>
       <description>${esc(`${verse.text} — ${verse.reference} (${abbr})`)}</description>
     </item>`);
 	}
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Daily Verse</title>
-    <link>${esc(SITE_URL)}</link>
-    <description>A Bible verse every day (World English Bible).</description>
-    <language>en-us</language>
+    <title>${esc(brand)}</title>
+    <link>${esc(feed.home)}</link>
+    <description>${esc(feed.description)}</description>
+    <language>${feed.language}</language>
     <lastBuildDate>${rfc822Instant(generatedAt)}</lastBuildDate>
     <ttl>720</ttl>
-    <atom:link href="${esc(FEED_URL)}" rel="self" type="application/rss+xml"/>
+    <atom:link href="${esc(`${SITE_URL}${dir}feed.xml`)}" rel="self" type="application/rss+xml"/>
 ${items.join("\n")}
   </channel>
 </rss>
@@ -114,25 +139,27 @@ export function icsFold(line) {
  * iCalendar feed with an all-day event per day from CAL_DAYS_BACK days ago to
  * CAL_DAYS_AHEAD days ahead of `today`.
  */
-export function buildIcs(verses, abbr, today) {
+export function buildIcs(verses, abbr, today, { lang = "en" } = {}) {
+	const { brand } = EDITIONS[lang];
+	const feed = FEEDS[lang];
 	const lines = [
 		"BEGIN:VCALENDAR",
 		"VERSION:2.0",
-		"PRODID:-//Daily Verse//bigwest60.github.io/verse//EN",
+		`PRODID:-//Daily Verse//bigwest60.github.io/verse//${feed.prodid}`,
 		"CALSCALE:GREGORIAN",
 		"METHOD:PUBLISH",
-		"X-WR-CALNAME:Daily Verse",
-		`X-WR-CALDESC:${icsEscape("A Bible verse every day (World English Bible).")}`,
+		`X-WR-CALNAME:${icsEscape(brand)}`,
+		`X-WR-CALDESC:${icsEscape(feed.description)}`,
 		"REFRESH-INTERVAL;VALUE=DURATION:PT12H",
 		"X-PUBLISHED-TTL:PT12H",
 	];
 	for (let i = -CAL_DAYS_BACK; i <= CAL_DAYS_AHEAD; i++) {
 		const day = addDays(today, i);
 		const verse = verseForDay(verses, day);
-		const url = verseUrl(verse.id);
+		const url = verseUrl(verse.id, lang);
 		lines.push(
 			"BEGIN:VEVENT",
-			`UID:verse-${compactDate(day)}@bigwest60.github.io`,
+			`UID:${feed.uid}${compactDate(day)}@bigwest60.github.io`,
 			`DTSTAMP:${compactDate(day)}T000000Z`,
 			`DTSTART;VALUE=DATE:${compactDate(day)}`,
 			`DTEND;VALUE=DATE:${compactDate(addDays(day, 1))}`,
