@@ -530,6 +530,7 @@ function renderVerse({ animate }) {
 
 	const paint = () => {
 		if (token !== renderToken) return;
+		verseCard.removeAttribute("data-pending");
 		verseText.textContent = shown.text || t("verse.noText");
 		verseText.lang = shown.lang;
 		verseReference.lang = shown.lang;
@@ -570,6 +571,7 @@ function updateChapterLink(shown) {
 
 function showError(error) {
 	console.error("Error fetching verse:", error);
+	verseCard?.removeAttribute("data-pending");
 	if (verseText) verseText.textContent = t("verse.error");
 	if (verseReference) verseReference.textContent = "";
 	setThemeText("");

@@ -184,6 +184,14 @@ main {
 	border: 1px solid var(--border-color);
 }
 
+/* Until the first verse is painted the card only holds a short placeholder;
+   keep it invisible so the card growing to the verse's height isn't a layout
+   shift (app.js removes data-pending). */
+.verse-card[data-pending],
+.verse-card[data-pending] * {
+	visibility: hidden;
+}
+
 .verse-card.loading {
 	opacity: 0.7;
 	transform: scale(0.98);

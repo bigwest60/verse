@@ -139,7 +139,7 @@
     </header>
     <main id="main-content">
       <h1 class="visually-hidden" data-i18n="pageHeading">Daily Bible Verse</h1>
-      <div class="verse-card" id="verseCard">
+      <div class="verse-card" id="verseCard" data-pending>
         <p class="verse-day">
           <span id="dayLabel" data-i18n="day.labelPlain">Verse of the day</span>
           <button type="button" class="today-button" id="todayBtn" hidden>
@@ -334,6 +334,7 @@
   <noscript>
     <style>
       .verse-card { opacity: 1; }
+      .verse-card[data-pending] { display: none; }
       .button { display: none; }
     </style>
     <div class="app-container">
