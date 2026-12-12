@@ -7,6 +7,20 @@
   <title>Daily Verse</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
   <!-- CSS_FILENAME --><link rel="stylesheet" href="styles.css">
+  <script>
+    // Reading settings, applied before first paint so the verse never flashes at
+    // the default size. Mirrors reading-settings.js (same key, attributes, values).
+    (function () {
+      var s = {};
+      var r = document.documentElement.dataset;
+      try {
+        s = JSON.parse(localStorage.getItem("readingSettings")) || {};
+      } catch (e) {}
+      if (["s", "m", "l", "xl"].indexOf(s.size) > -1) r.textSize = s.size;
+      if (["normal", "relaxed"].indexOf(s.spacing) > -1) r.lineSpacing = s.spacing;
+      if (["serif", "sans"].indexOf(s.font) > -1) r.readingFont = s.font;
+    })();
+  </script>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4a5568">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -94,6 +108,11 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
         </svg>
       </button>
+      <button type="button" id="settingsBtn" class="settings-button" aria-label="Reading settings" aria-haspopup="dialog">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+      </button>
       <a href="help.html" class="help-button" aria-label="Help">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z" />
@@ -114,8 +133,15 @@
         <div class="verse-body" aria-live="polite">
           <p class="verse-text" id="verse-text">Loading verse...</p>
           <p class="verse-reference" id="verse-reference"></p>
+          <a class="chapter-link" id="chapterLink" href="#" target="_blank" rel="noopener" hidden>Read the chapter<span class="visually-hidden"> (opens Bible Gateway in a new tab)</span></a>
         </div>
         <div class="verse-actions">
+          <button type="button" class="favorite-button read-aloud-button" id="readAloudBtn" aria-pressed="false" aria-label="Read aloud" hidden>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
+              <path class="speaker-body" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path class="speaker-wave" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+          </button>
           <button type="button" class="favorite-button" id="favoriteBtn" aria-pressed="false" aria-label="Save to favorites">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -160,7 +186,45 @@
       <ul class="panel-list panel-list-bordered" id="favoritesList"></ul>
     </div>
   </dialog>
-  
+
+  <dialog class="panel" id="settingsDialog" aria-labelledby="settingsDialogTitle">
+    <div class="panel-inner">
+      <div class="panel-header">
+        <h2 class="panel-title" id="settingsDialogTitle">Reading settings</h2>
+        <button type="button" class="panel-close" aria-label="Close">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <p class="settings-preview verse-text">The Lord is my shepherd; I shall not want.</p>
+        <fieldset class="settings-group">
+          <legend>Text size</legend>
+          <div class="segmented">
+            <label><input type="radio" name="size" value="s"><span aria-label="Small">S</span></label>
+            <label><input type="radio" name="size" value="m"><span aria-label="Medium">M</span></label>
+            <label><input type="radio" name="size" value="l"><span aria-label="Large">L</span></label>
+            <label><input type="radio" name="size" value="xl"><span aria-label="Extra large">XL</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-group">
+          <legend>Line spacing</legend>
+          <div class="segmented">
+            <label><input type="radio" name="spacing" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="spacing" value="relaxed"><span>Relaxed</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-group">
+          <legend>Font</legend>
+          <div class="segmented">
+            <label><input type="radio" name="font" value="serif"><span class="font-sample-serif">Serif</span></label>
+            <label><input type="radio" name="font" value="sans"><span class="font-sample-sans">Sans</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="settings-reset" data-settings-reset>Reset to defaults</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- JS_FILENAME --><script src="app.js"></script>
   
   <noscript>
