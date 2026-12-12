@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
 	parseEmbedOptions,
 	buildVerseSharePageUrl,
+	parseVisitLanguage,
 	buildVerseUrl,
 	chapterUrl,
 	dayOfYearIndex,
@@ -140,6 +141,33 @@ describe("buildVerseSharePageUrl", () => {
 		expect(buildVerseSharePageUrl(page, "john-3-16", null)).toBe(
 			"https://bigwest60.github.io/verse/v/john-3-16/",
 		);
+	});
+});
+
+describe("Spanish share links and visit-only language", () => {
+	const page = "https://bigwest60.github.io/verse/?v=old&lang=es";
+
+	it("shares Spanish text from the Spanish page", () => {
+		expect(buildVerseSharePageUrl(page, "john-3-16", "rvr", "es")).toBe(
+			"https://bigwest60.github.io/verse/es/v/john-3-16/",
+		);
+	});
+
+	it("keeps t= for anything the page would not show by itself", () => {
+		expect(buildVerseSharePageUrl(page, "john-3-16", "other", "es")).toBe(
+			"https://bigwest60.github.io/verse/es/v/john-3-16/?t=other",
+		);
+		expect(buildVerseSharePageUrl(page, "john-3-16", "rvr", "en")).toBe(
+			"https://bigwest60.github.io/verse/v/john-3-16/?t=rvr",
+		);
+	});
+
+	it("reads lang= only when it names a supported language", () => {
+		expect(parseVisitLanguage("?v=john-3-16&t=rvr&lang=es")).toBe("es");
+		expect(parseVisitLanguage("?lang=EN")).toBe("en");
+		expect(parseVisitLanguage("?lang=fr")).toBeNull();
+		expect(parseVisitLanguage("?v=john-3-16")).toBeNull();
+		expect(parseVisitLanguage("")).toBeNull();
 	});
 });
 

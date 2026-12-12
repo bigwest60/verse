@@ -7,6 +7,7 @@ import {
 	formatList,
 	formatNumber,
 	helpPage,
+	initLanguage,
 	LANGUAGES,
 	localeFor,
 	MESSAGES,
@@ -253,5 +254,16 @@ describe("keys used by the app", () => {
 			}
 		}
 		expect(count).toBeGreaterThan(60);
+	});
+});
+
+describe("initLanguage with a link's language", () => {
+	it("uses it for this visit without saving it", () => {
+		localStorage.setItem("uiLanguage", "en");
+		expect(initLanguage("es")).toBe("es");
+		expect(document.documentElement.lang).toBe("es");
+		expect(localStorage.getItem("uiLanguage")).toBe("en");
+		expect(initLanguage(null)).toBe("en");
+		localStorage.removeItem("uiLanguage");
 	});
 });

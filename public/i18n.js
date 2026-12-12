@@ -640,10 +640,12 @@ export function hasSavedLanguage() {
 /**
  * Set the language from storage and the browser, and mark up <html lang>.
  * Call once before rendering.
+ * @param {string | null} [visit] language a link asked for: used for this visit,
+ *   not saved
  * @returns {string} the language
  */
-export function initLanguage() {
-	currentLanguage = resolveLanguage(
+export function initLanguage(visit = null) {
+	currentLanguage = normalizeLanguage(visit) || resolveLanguage(
 		readSaved(),
 		typeof navigator === "undefined"
 			? []

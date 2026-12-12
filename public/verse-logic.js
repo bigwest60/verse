@@ -77,19 +77,37 @@ export function buildVerseUrl(pageHref, id, translation = null) {
 	return url.href;
 }
 
+/** The translation the Spanish share pages, previews and feeds quote. */
+export const SPANISH_TRANSLATION = "rvr";
+
 /**
  * Build the shareable URL of a verse: its generated page (`v/<id>/`, which has
  * the link preview and sends people on to the app), resolved against the app's
- * own URL.
+ * own URL. A Spanish text gets the Spanish page (`es/v/<id>/`).
  * @param {string} pageHref the app's URL (location.href); its query and hash are dropped
  * @param {string} id verse id
- * @param {string | null} [translation] adds `t=` when given (the page passes it on to the app)
+ * @param {string | null} [translation] adds `t=` when given (the page passes it on
+ *   to the app), except the one the page already implies
+ * @param {string} [textLang] language of the text being shared
  * @returns {string} absolute URL
  */
-export function buildVerseSharePageUrl(pageHref, id, translation = null) {
-	const url = new URL(`v/${encodeURIComponent(id)}/`, pageHref);
-	if (translation) url.searchParams.set("t", translation);
+export function buildVerseSharePageUrl(pageHref, id, translation = null, textLang = "en") {
+	const spanish = textLang === "es";
+	const path = `${spanish ? "es/" : ""}v/${encodeURIComponent(id)}/`;
+	const url = new URL(path, pageHref);
+	const implied = spanish && translation === SPANISH_TRANSLATION;
+	if (translation && !implied) url.searchParams.set("t", translation);
 	return url.href;
+}
+
+/**
+ * The interface language a link asks for (`lang=es`), for that visit only.
+ * @param {string} search e.g. location.search ("?v=john-3-16&lang=es")
+ * @returns {"en" | "es" | null}
+ */
+export function parseVisitLanguage(search) {
+	const lang = new URLSearchParams(search || "").get("lang")?.trim().toLowerCase();
+	return lang === "en" || lang === "es" ? lang : null;
 }
 
 /**
