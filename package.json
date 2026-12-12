@@ -21,6 +21,7 @@
 		"prepare": "npm run setup",
 		"static": "node scripts/generate-static.js && node scripts/generate-pages.js && node scripts/generate-feeds.js",
 		"serve:static": "serve dist -l 3000",
+		"check:live": "node scripts/check-live.js",
 		"knip": "knip",
 		"format": "biome check .",
 		"lint": "biome check .",

@@ -1,0 +1,25 @@
+name: Check live site
+
+# Fails, which emails whoever GitHub notifies for this workflow, when the live
+# site isn't showing today's verse. See README, "Operations".
+on:
+  schedule:
+    - cron: "0 7 * * *" # two hours after the 05:00 UTC build
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # No install step: the check uses only Node and files in this repository
+      - run: node scripts/check-live.js

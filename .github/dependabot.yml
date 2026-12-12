@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    # One PR for minor/patch updates of each dependency type; majors are not
+    # grouped, so each gets its own PR. sharp and esbuild are 0.x, where a
+    # "minor" release can break the build, so they always get their own PR.
+    groups:
+      dev-minor-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns: [sharp, esbuild]
+      prod-minor-patch:
+        dependency-type: production
+        update-types: [minor, patch]
+        exclude-patterns: [sharp, esbuild]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(deps)
