@@ -97,6 +97,16 @@
             color: var(--text-color);
         }
 
+        .help-section pre {
+            overflow-x: auto;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(128, 128, 128, 0.12);
+            font-size: 0.85em;
+            line-height: 1.45;
+        }
+
         .shortcut-grid > div {
             color: var(--text-color);
         }
@@ -368,6 +378,27 @@
                         <li><strong>NIV</strong>: New International Version. Not every verse here is available in the NIV; for those, the World English Bible text is shown and labeled.</li>
                     </ul>
                     <p>Scripture quotations marked NIV are taken from THE HOLY BIBLE, NEW INTERNATIONAL VERSION®, NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>
+                </section>
+
+                <section class="help-section" id="embed">
+                    <h2>Embed on your site</h2>
+                    <p>Show the verse of the day on your own website. Paste this where you want it to appear:</p>
+                    <pre><code>&lt;iframe src="https://bigwest60.github.io/verse/embed.html"
+  title="Daily Verse" width="100%" height="260"
+  style="border:0;max-width:700px" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+                    <p>Options go on the address: <code>t=</code> translation (<code>web</code>, <code>kjv</code>, <code>bsb</code>, <code>asv</code>, <code>niv</code>), <code>theme=light|dark|auto</code>, and <code>bg=0</code> for a transparent background (<code>bg=1</code> uses the verse's colour gradient). For example <code>embed.html?t=kjv&amp;theme=dark&amp;bg=0</code>.</p>
+                    <p>Optional: resize the frame to fit the verse automatically.</p>
+                    <pre><code>&lt;script&gt;
+addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "verse-embed-height") return;
+  document.querySelectorAll('iframe[src*="/verse/embed.html"]').forEach(function (f) {
+    if (f.contentWindow === e.source) f.style.height = e.data.height + "px";
+  });
+});
+&lt;/script&gt;</code></pre>
+                    <p>Live preview:</p>
+                    <iframe src="embed.html" title="Daily Verse preview" width="100%" height="260" style="border:0;max-width:700px" loading="lazy"></iframe>
+                    <p>The widget sets no cookies, stores nothing and does not track visitors.</p>
                 </section>
 
                 <section class="help-section">

@@ -271,3 +271,22 @@ export function spokenReference(reference) {
 	if (to) return `${name} ${chapter}, verses ${from} to ${to}`;
 	return `${name} ${chapter}, verse ${from}`;
 }
+
+/**
+ * Options of the embeddable widget (`embed.html`), read from its query string.
+ * Unknown or missing values fall back to the defaults.
+ * @param {string} search e.g. location.search ("?t=kjv&theme=dark&bg=0")
+ * @param {Record<string, unknown>} translations known translation keys
+ * @param {string} fallbackTranslation
+ * @returns {{ translation: string, theme: "light" | "dark" | "auto", background: boolean }}
+ */
+export function parseEmbedOptions(search, translations, fallbackTranslation) {
+	const params = new URLSearchParams(search || "");
+	const t = params.get("t")?.trim().toLowerCase();
+	const theme = params.get("theme")?.trim().toLowerCase();
+	return {
+		translation: normalizeTranslation(t, translations, fallbackTranslation),
+		theme: theme === "light" || theme === "dark" ? theme : "auto",
+		background: params.get("bg")?.trim() !== "0",
+	};
+}

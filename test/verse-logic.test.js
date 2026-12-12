@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+	parseEmbedOptions,
 	buildVerseUrl,
 	chapterUrl,
 	dayOfYearIndex,
@@ -300,5 +301,30 @@ describe("spokenReference", () => {
 	it("leaves unparseable text alone", () => {
 		expect(spokenReference("Amen")).toBe("Amen");
 		expect(spokenReference("")).toBe("");
+	});
+});
+
+describe("parseEmbedOptions", () => {
+	const translations = { web: {}, kjv: {} };
+	it("defaults", () => {
+		expect(parseEmbedOptions("", translations, "web")).toEqual({
+			translation: "web",
+			theme: "auto",
+			background: true,
+		});
+	});
+	it("reads valid options", () => {
+		expect(parseEmbedOptions("?t=KJV&theme=dark&bg=0", translations, "web")).toEqual({
+			translation: "kjv",
+			theme: "dark",
+			background: false,
+		});
+	});
+	it("ignores unknown values", () => {
+		expect(parseEmbedOptions("?t=nope&theme=pink&bg=x", translations, "web")).toEqual({
+			translation: "web",
+			theme: "auto",
+			background: true,
+		});
 	});
 });
