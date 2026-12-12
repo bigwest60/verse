@@ -15,7 +15,7 @@ const THEMES = [
   "service", "stewardship", "transformation", "trust", "unity", "wisdom",
   "worship", "strength",
 ];
-const REQUIRED = ["web", "kjv", "bsb", "asv"];
+const REQUIRED = ["web", "kjv", "bsb", "asv", "rvr"];
 const REF_RE = /^((?:[1-3] )?[A-Za-z ]+?) (\d+):(\d+)(?:-(\d+))?$/;
 
 function parse(reference) {
@@ -33,14 +33,26 @@ describe("verses.json", () => {
     expect(new Set(THEMES).size).toBe(30);
   });
 
-  it("declares the five translations and WEB as default", () => {
-    expect(Object.keys(data.translations).sort()).toEqual(["asv", "bsb", "kjv", "niv", "web"]);
+  it("declares the six translations and WEB as default", () => {
+    expect(Object.keys(data.translations).sort()).toEqual(["asv", "bsb", "kjv", "niv", "rvr", "web"]);
     for (const t of Object.values(data.translations)) {
       expect(typeof t.name).toBe("string");
       expect(typeof t.abbr).toBe("string");
     }
     expect(data.translations.niv.notice).toMatch(/Biblica/);
     expect(data.defaultTranslation).toBe("web");
+  });
+
+  it("tags every translation with its language", () => {
+    for (const key of ["web", "kjv", "bsb", "asv", "niv"]) {
+      expect(data.translations[key].lang, key).toBe("en");
+    }
+    expect(data.translations.rvr).toEqual({
+      name: "Reina-Valera 1909",
+      abbr: "RVR1909",
+      notice: null,
+      lang: "es",
+    });
   });
 
   it("has exactly 365 verses", () => {
@@ -74,7 +86,7 @@ describe("verses.json", () => {
     expect(unknown.map((v) => `${v.reference}: ${v.theme}`)).toEqual([]);
   });
 
-  it("has non-empty WEB, KJV, BSB and ASV text for every verse", () => {
+  it("has non-empty WEB, KJV, BSB, ASV and RVR text for every verse", () => {
     const missing = [];
     for (const v of verses) {
       for (const key of REQUIRED) {
@@ -97,6 +109,59 @@ describe("verses.json", () => {
         if (/\s\d{1,3}\s+[A-Za-z“‘]/.test(t)) bad.push(`${v.reference} (${key}): inline verse number?`);
         if (t !== t.trim() || /\s{2,}/.test(t)) bad.push(`${v.reference} (${key}): stray whitespace`);
       }
+    }
+    expect(bad).toEqual([]);
+  });
+  it("has a Spanish reference for every verse, matching the English chapter and verses", () => {
+    const BOOKS_ES = {
+      Genesis: "Génesis", Exodus: "Éxodo", Psalm: "Salmos", Psalms: "Salmos", Proverbs: "Proverbios",
+      Isaiah: "Isaías", Matthew: "Mateo", Luke: "Lucas", John: "Juan", Romans: "Romanos",
+      "1 Corinthians": "1 Corintios", "2 Corinthians": "2 Corintios", Philippians: "Filipenses",
+      Hebrews: "Hebreos", James: "Santiago", Revelation: "Apocalipsis",
+    };
+    const bad = [];
+    for (const v of verses) {
+      if (typeof v.referenceEs !== "string" || v.referenceEs.trim() === "") {
+        bad.push(`${v.reference}: missing referenceEs`);
+        continue;
+      }
+      const m = /^(.+?) (\d+:\d+(?:-\d+)?)$/.exec(v.referenceEs);
+      if (!m) {
+        bad.push(`${v.reference}: malformed referenceEs "${v.referenceEs}"`);
+        continue;
+      }
+      const en = parse(v.reference);
+      const location = `${en.chapter}:${en.start}${en.end > en.start ? `-${en.end}` : ""}`;
+      if (m[2] !== location) bad.push(`${v.reference}: "${v.referenceEs}" has a different chapter/verse`);
+      const expected = BOOKS_ES[en.book];
+      if (expected && m[1] !== expected) bad.push(`${v.reference}: "${v.referenceEs}", expected book ${expected}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("renders well-known Spanish references correctly", () => {
+    const es = (ref) => verses.find((v) => v.reference === ref)?.referenceEs;
+    expect(es("John 3:16")).toBe("Juan 3:16");
+    expect(es("Psalm 23:1")).toBe("Salmos 23:1");
+    expect(es("1 Corinthians 13:4-7")).toBe("1 Corintios 13:4-7");
+    expect(es("Philippians 4:13")).toBe("Filipenses 4:13");
+    expect(es("Romans 8:28")).toBe("Romanos 8:28");
+  });
+
+  it("keeps Spanish punctuation and accents, with no psalm superscriptions or shouted words", () => {
+    const joined = verses.map((v) => v.text.rvr).join(" ");
+    expect(joined).toMatch(/[áéíóúñ]/);
+    expect(joined).toMatch(/¿/);
+    expect(joined).toMatch(/¡/);
+    expect(joined).not.toMatch(/\uFFFD|Ã|Â/); // mojibake
+    const bad = [];
+    for (const v of verses) {
+      const t = v.text.rvr;
+      // chapter-opening words are printed in capitals in the source: sentence-cased here
+      const shouted = t.match(/(?<![\p{L}])\p{Lu}{2,}(?![\p{L}])/gu)?.filter((w) => w !== "JAH");
+      if (shouted?.length) bad.push(`${v.reference}: ${shouted.join(", ")}`);
+      if (/Salmo de David|Al Músico principal|Cántico gradual/.test(t)) bad.push(`${v.reference}: superscription`);
+      if (/^[A-ZÁÉÍÓÚÑ]+\.? /.test(t) && /^Psalm 119/.test(v.reference)) bad.push(`${v.reference}: letter heading`);
     }
     expect(bad).toEqual([]);
   });
